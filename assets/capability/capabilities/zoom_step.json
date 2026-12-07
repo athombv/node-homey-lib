@@ -81,9 +81,11 @@
                 "id": "in",
                 "title": {
                   "en": "In",
+                  "nl": "In",
                   "de": "Hinein",
                   "fr": "Avant",
                   "it": "Avanti",
+                  "sv": "In",
                   "no": "Inn",
                   "es": "Acercar",
                   "da": "Ind",

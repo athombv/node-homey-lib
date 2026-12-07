@@ -67,9 +67,13 @@
             "title": {
               "en": "Position",
               "nl": "Positie",
+              "de": "Position",
+              "fr": "Position",
               "it": "Posizione",
+              "sv": "Position",
               "no": "Posisjon",
               "es": "Posición",
+              "da": "Position",
               "ru": "Положение",
               "pl": "Pozycja",
               "ko": "위치",
