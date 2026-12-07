@@ -1,0 +1,132 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Zoom",
+    "nl": "Zoomen",
+    "de": "Zoomen",
+    "ru": "Зум",
+    "ko": "줌",
+    "ar": "التكبير"
+  },
+  "desc": {
+    "en": "Zooms the camera out (negative) or in (positive) at a fraction of the movement speed. 0 stops.",
+    "nl": "Zoomt de camera uit (negatief) of in (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera.",
+    "de": "Zoomt die Kamera heraus (negativ) oder hinein (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt.",
+    "fr": "Effectue un zoom arrière (négatif) ou avant (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement.",
+    "it": "Riduce (negativo) o aumenta (positivo) lo zoom della telecamera a una frazione della velocità di movimento. 0 ferma il movimento.",
+    "sv": "Zoomar kameran ut (negativt) eller in (positivt) med en andel av rörelsehastigheten. 0 stoppar.",
+    "no": "Zoomer kameraet ut (negativt) eller inn (positivt) med en andel av bevegelseshastigheten. 0 stopper.",
+    "es": "Aleja (negativo) o acerca (positivo) el zoom de la cámara a una fracción de la velocidad de movimiento. 0 detiene el movimiento.",
+    "da": "Zoomer kameraet ud (negativ) eller ind (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper.",
+    "ru": "Отдаляет (отрицательное значение) или приближает (положительное) изображение камеры с долей скорости движения. 0 — остановка.",
+    "pl": "Oddala (wartość ujemna) lub przybliża (dodatnia) obraz kamery z ułamkiem prędkości ruchu. 0 zatrzymuje.",
+    "ko": "카메라를 이동 속도의 일정 비율로 축소(음수) 또는 확대(양수)해요. 0이면 멈춰요.",
+    "ar": "يصغّر (سالب) أو يكبّر (موجب) صورة الكاميرا بجزء من سرعة الحركة. 0 يوقفها."
+  },
+  "min": -1,
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
+  "getable": false,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "zoom",
+        "highlight": true,
+        "title": {
+          "en": "Zoom the camera",
+          "nl": "Zoom de camera",
+          "de": "Zoome mit der Kamera",
+          "fr": "Zoomer avec la caméra",
+          "it": "Regola lo zoom della telecamera",
+          "sv": "Zooma kameran",
+          "no": "Zoom kameraet",
+          "es": "Hacer zoom con la cámara",
+          "da": "Zoom kameraet",
+          "ru": "Изменить зум камеры",
+          "pl": "Zmień zoom kamery",
+          "ko": "카메라 줌",
+          "ar": "ضبط تكبير الكاميرا"
+        },
+        "titleFormatted": {
+          "en": "Zoom the camera [[direction]]",
+          "nl": "Zoom de camera [[direction]]",
+          "de": "Zoome mit der Kamera [[direction]]",
+          "fr": "Faire un zoom [[direction]] avec la caméra",
+          "it": "Fai uno zoom [[direction]] con la telecamera",
+          "sv": "Zooma kameran [[direction]]",
+          "no": "Zoom kameraet [[direction]]",
+          "es": "[[direction]] el zoom de la cámara",
+          "da": "Zoom kameraet [[direction]]",
+          "ru": "[[direction]] изображение камеры",
+          "pl": "[[direction]] obraz kamery",
+          "ko": "카메라 [[direction]]",
+          "ar": "[[direction]] صورة الكاميرا"
+        },
+        "args": [
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "in",
+                "title": {
+                  "en": "In",
+                  "de": "Hinein",
+                  "fr": "Avant",
+                  "it": "Avanti",
+                  "no": "Inn",
+                  "es": "Acercar",
+                  "da": "Ind",
+                  "ru": "Приблизить",
+                  "pl": "Przybliż",
+                  "ko": "확대",
+                  "ar": "تكبير"
+                }
+              },
+              {
+                "id": "out",
+                "title": {
+                  "en": "Out",
+                  "nl": "Uit",
+                  "de": "Heraus",
+                  "fr": "Arrière",
+                  "it": "Indietro",
+                  "sv": "Ut",
+                  "no": "Ut",
+                  "es": "Alejar",
+                  "da": "Ud",
+                  "ru": "Отдалить",
+                  "pl": "Oddal",
+                  "ko": "축소",
+                  "ar": "تصغير"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "zoom_stop",
+        "title": {
+          "en": "Stop zooming",
+          "nl": "Stop met zoomen",
+          "de": "Zoomen stoppen",
+          "fr": "Arrêter le zoom",
+          "it": "Interrompi lo zoom",
+          "sv": "Stoppa zoomningen",
+          "no": "Stopp zoomingen",
+          "es": "Detener el zoom",
+          "da": "Stop zoomningen",
+          "ru": "Остановить зум",
+          "pl": "Zatrzymaj zoom",
+          "ko": "줌 멈추기",
+          "ar": "إيقاف التكبير"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Tilt",
+    "nl": "Kantelen",
+    "de": "Neigen",
+    "fr": "Inclinaison",
+    "it": "Inclinazione",
+    "sv": "Lutning",
+    "no": "Vipping",
+    "es": "Inclinación",
+    "da": "Vipning",
+    "ru": "Наклон",
+    "pl": "Pochylenie",
+    "ko": "틸트",
+    "ar": "إمالة"
+  },
+  "desc": {
+    "en": "Tilts the camera down (negative) or up (positive) at a fraction of the movement speed. 0 stops.",
+    "nl": "Kantelt de camera omlaag (negatief) of omhoog (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera.",
+    "de": "Neigt die Kamera nach unten (negativ) oder oben (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt.",
+    "fr": "Incline la caméra vers le bas (négatif) ou le haut (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement.",
+    "it": "Inclina la telecamera verso il basso (negativo) o verso l’alto (positivo) a una frazione della velocità di movimento. 0 ferma il movimento.",
+    "sv": "Lutar kameran nedåt (negativt) eller uppåt (positivt) med en andel av rörelsehastigheten. 0 stoppar.",
+    "no": "Vipper kameraet ned (negativt) eller opp (positivt) med en andel av bevegelseshastigheten. 0 stopper.",
+    "es": "Inclina la cámara hacia abajo (negativo) o hacia arriba (positivo) a una fracción de la velocidad de movimiento. 0 detiene el movimiento.",
+    "da": "Vipper kameraet nedad (negativ) eller opad (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper.",
+    "ru": "Наклоняет камеру вниз (отрицательное значение) или вверх (положительное) с долей скорости движения. 0 — остановка.",
+    "pl": "Pochyla kamerę w dół (wartość ujemna) lub w górę (dodatnia) z ułamkiem prędkości ruchu. 0 zatrzymuje.",
+    "ko": "카메라를 이동 속도의 일정 비율로 아래(음수) 또는 위(양수)로 기울여요. 0이면 멈춰요.",
+    "ar": "يميل الكاميرا إلى الأسفل (سالب) أو الأعلى (موجب) بجزء من سرعة الحركة. 0 يوقفها."
+  },
+  "min": -1,
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
+  "getable": false,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "tilt",
+        "highlight": true,
+        "title": {
+          "en": "Tilt the camera",
+          "nl": "Kantel de camera",
+          "de": "Neige die Kamera",
+          "fr": "Incliner la caméra",
+          "it": "Inclina la telecamera",
+          "sv": "Luta kameran",
+          "no": "Vipp kameraet",
+          "es": "Inclinar la cámara",
+          "da": "Vip kameraet",
+          "ru": "Наклонить камеру",
+          "pl": "Pochyl kamerę",
+          "ko": "카메라 틸트",
+          "ar": "إمالة الكاميرا"
+        },
+        "titleFormatted": {
+          "en": "Tilt the camera [[direction]]",
+          "nl": "Kantel de camera [[direction]]",
+          "de": "Neige die Kamera [[direction]]",
+          "fr": "Incliner la caméra vers le [[direction]]",
+          "it": "Inclina la telecamera in [[direction]]",
+          "sv": "Luta kameran [[direction]]",
+          "no": "Vipp kameraet [[direction]]",
+          "es": "Inclinar la cámara hacia [[direction]]",
+          "da": "Vip kameraet [[direction]]",
+          "ru": "Наклонить камеру [[direction]]",
+          "pl": "Pochyl kamerę [[direction]]",
+          "ko": "카메라를 [[direction]] 방향으로 틸트",
+          "ar": "إمالة الكاميرا نحو [[direction]]"
+        },
+        "args": [
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "up",
+                "title": {
+                  "en": "Up",
+                  "nl": "Omhoog",
+                  "de": "Nach oben",
+                  "fr": "Haut",
+                  "it": "Su",
+                  "sv": "Upp",
+                  "no": "Opp",
+                  "es": "Arriba",
+                  "da": "Op",
+                  "ru": "Вверх",
+                  "pl": "W górę",
+                  "ko": "위",
+                  "ar": "أعلى"
+                }
+              },
+              {
+                "id": "down",
+                "title": {
+                  "en": "Down",
+                  "nl": "Omlaag",
+                  "de": "Nach unten",
+                  "fr": "Bas",
+                  "it": "Giù",
+                  "sv": "Ned",
+                  "no": "Ned",
+                  "es": "Abajo",
+                  "da": "Ned",
+                  "ru": "Вниз",
+                  "pl": "W dół",
+                  "ko": "아래",
+                  "ar": "أسفل"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tilt_stop",
+        "title": {
+          "en": "Stop tilting",
+          "nl": "Stop met kantelen",
+          "de": "Neigen stoppen",
+          "fr": "Arrêter l’inclinaison",
+          "it": "Interrompi l’inclinazione",
+          "sv": "Stoppa lutningen",
+          "no": "Stopp vippingen",
+          "es": "Detener la inclinación",
+          "da": "Stop vipningen",
+          "ru": "Остановить наклон",
+          "pl": "Zatrzymaj pochylanie",
+          "ko": "틸트 멈추기",
+          "ar": "إيقاف الإمالة"
+        }
+      }
+    ]
+  }
+}

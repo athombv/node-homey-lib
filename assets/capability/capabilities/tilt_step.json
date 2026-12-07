@@ -1,0 +1,135 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Tilt step",
+    "nl": "Kantelstap",
+    "de": "Neigeschritt",
+    "fr": "Pas d’inclinaison",
+    "it": "Passo di inclinazione",
+    "sv": "Lutningssteg",
+    "no": "Vippetrinn",
+    "es": "Paso de inclinación",
+    "da": "Vippetrin",
+    "ru": "Шаг наклона",
+    "pl": "Krok pochylenia",
+    "ko": "틸트 단계",
+    "ar": "خطوة الإمالة"
+  },
+  "desc": {
+    "en": "Tilts the camera this many degrees, negative downwards.",
+    "nl": "Kantelt de camera dit aantal graden, negatief naar beneden.",
+    "de": "Neigt die Kamera um diese Anzahl Grad, negativ nach unten.",
+    "fr": "Incline la caméra de ce nombre de degrés, négatif vers le bas.",
+    "it": "Inclina la telecamera di questo numero di gradi, negativo verso il basso.",
+    "sv": "Lutar kameran så här många grader, negativt nedåt.",
+    "no": "Vipper kameraet så mange grader, negativt nedover.",
+    "es": "Inclina la cámara este número de grados, negativo hacia abajo.",
+    "da": "Vipper kameraet så mange grader, negativ nedad.",
+    "ru": "Наклоняет камеру на это количество градусов, отрицательное значение — вниз.",
+    "pl": "Pochyla kamerę o tyle stopni, wartość ujemna w dół.",
+    "ko": "카메라를 이 각도만큼 위아래로 기울여요. 음수는 아래쪽이에요.",
+    "ar": "يميل الكاميرا بهذا العدد من الدرجات، والقيمة السالبة إلى الأسفل."
+  },
+  "min": -180,
+  "max": 180,
+  "step": 1,
+  "decimals": 0,
+  "units": {
+    "en": "°"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "tilt_step",
+        "title": {
+          "en": "Tilt the camera by",
+          "nl": "Kantel de camera met",
+          "de": "Neige die Kamera um",
+          "fr": "Incliner la caméra de",
+          "it": "Inclina la telecamera di",
+          "sv": "Luta kameran med",
+          "no": "Vipp kameraet med",
+          "es": "Inclinar la cámara un número de grados",
+          "da": "Vip kameraet med",
+          "ru": "Наклонить камеру на",
+          "pl": "Pochyl kamerę o",
+          "ko": "카메라를 다음만큼 틸트",
+          "ar": "إمالة الكاميرا بمقدار"
+        },
+        "titleFormatted": {
+          "en": "Tilt the camera [[direction]] by [[degrees]]",
+          "nl": "Kantel de camera [[degrees]] [[direction]]",
+          "de": "Neige die Kamera um [[degrees]] [[direction]]",
+          "fr": "Incliner la caméra de [[degrees]] vers le [[direction]]",
+          "it": "Inclina la telecamera di [[degrees]] in [[direction]]",
+          "sv": "Luta kameran [[degrees]] [[direction]]",
+          "no": "Vipp kameraet [[degrees]] [[direction]]",
+          "es": "Inclinar la cámara [[degrees]] hacia [[direction]]",
+          "da": "Vip kameraet [[degrees]] [[direction]]",
+          "ru": "Наклонить камеру [[direction]] на [[degrees]]",
+          "pl": "Pochyl kamerę [[direction]] o [[degrees]]",
+          "ko": "카메라를 [[direction]] 방향으로 [[degrees]]만큼 틸트",
+          "ar": "إمالة الكاميرا نحو [[direction]] بمقدار [[degrees]]"
+        },
+        "args": [
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "up",
+                "title": {
+                  "en": "Up",
+                  "nl": "Omhoog",
+                  "de": "Nach oben",
+                  "fr": "Haut",
+                  "it": "Su",
+                  "sv": "Upp",
+                  "no": "Opp",
+                  "es": "Arriba",
+                  "da": "Op",
+                  "ru": "Вверх",
+                  "pl": "W górę",
+                  "ko": "위",
+                  "ar": "أعلى"
+                }
+              },
+              {
+                "id": "down",
+                "title": {
+                  "en": "Down",
+                  "nl": "Omlaag",
+                  "de": "Nach unten",
+                  "fr": "Bas",
+                  "it": "Giù",
+                  "sv": "Ned",
+                  "no": "Ned",
+                  "es": "Abajo",
+                  "da": "Ned",
+                  "ru": "Вниз",
+                  "pl": "W dół",
+                  "ko": "아래",
+                  "ar": "أسفل"
+                }
+              }
+            ]
+          },
+          {
+            "name": "degrees",
+            "type": "range",
+            "min": 1,
+            "max": 180,
+            "step": 1,
+            "value": 10,
+            "label": "°",
+            "labelDecimals": 0
+          }
+        ]
+      }
+    ]
+  }
+}

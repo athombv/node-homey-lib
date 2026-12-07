@@ -1,0 +1,166 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Privacy mode",
+    "nl": "Privacymodus",
+    "de": "Privatsphäre-Modus",
+    "fr": "Mode confidentialité",
+    "it": "Modalità privacy",
+    "sv": "Integritetsläge",
+    "no": "Personvernmodus",
+    "es": "Modo privacidad",
+    "da": "Privatlivstilstand",
+    "ru": "Режим конфиденциальности",
+    "pl": "Tryb prywatności",
+    "ko": "개인정보 보호 모드",
+    "ar": "وضع الخصوصية"
+  },
+  "desc": {
+    "en": "True while the camera does not watch.",
+    "nl": "Waar zolang de camera niet kijkt.",
+    "de": "Wahr, solange die Kamera nicht beobachtet.",
+    "fr": "Vrai tant que la caméra ne filme pas.",
+    "it": "Vero mentre la telecamera non osserva.",
+    "sv": "Sant medan kameran inte bevakar.",
+    "no": "Sann mens kameraet ikke overvåker.",
+    "es": "Verdadero mientras la cámara no vigila.",
+    "da": "Sand, mens kameraet ikke overvåger.",
+    "ru": "Истина, пока камера не ведёт наблюдение.",
+    "pl": "Prawda, gdy kamera nie obserwuje.",
+    "ko": "카메라가 보고 있지 않은 동안 참이에요.",
+    "ar": "صحيح أثناء توقف الكاميرا عن المراقبة."
+  },
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Privacy on",
+    "nl": "Privacy aan",
+    "de": "Privatsphäre an",
+    "fr": "Confidentialité activée",
+    "it": "Privacy attivata",
+    "sv": "Integritet på",
+    "no": "Personvern på",
+    "es": "Privacidad activada",
+    "da": "Privatliv til",
+    "ru": "Конфиденциальность включена",
+    "pl": "Prywatność włączona",
+    "ko": "개인정보 보호 켜짐",
+    "ar": "الخصوصية قيد التشغيل"
+  },
+  "insightsTitleFalse": {
+    "en": "Privacy off",
+    "nl": "Privacy uit",
+    "de": "Privatsphäre aus",
+    "fr": "Confidentialité désactivée",
+    "it": "Privacy disattivata",
+    "sv": "Integritet av",
+    "no": "Personvern av",
+    "es": "Privacidad desactivada",
+    "da": "Privatliv fra",
+    "ru": "Конфиденциальность выключена",
+    "pl": "Prywatność wyłączona",
+    "ko": "개인정보 보호 꺼짐",
+    "ar": "الخصوصية متوقفة"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle",
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "privacy_mode_true",
+        "title": {
+          "en": "Privacy mode turned on",
+          "nl": "Privacymodus is aangezet",
+          "de": "Der Privatsphäre-Modus wurde eingeschaltet",
+          "fr": "Le mode confidentialité s’est activé",
+          "it": "La modalità privacy è stata attivata",
+          "sv": "Integritetsläget aktiverades",
+          "no": "Personvernmodus ble slått på",
+          "es": "El modo privacidad se ha activado",
+          "da": "Privatlivstilstand blev slået til",
+          "ru": "Режим конфиденциальности включен",
+          "pl": "Tryb prywatności został włączony",
+          "ko": "개인정보 보호 모드가 켜지면",
+          "ar": "تم تشغيل وضع الخصوصية"
+        }
+      },
+      {
+        "id": "privacy_mode_false",
+        "title": {
+          "en": "Privacy mode turned off",
+          "nl": "Privacymodus is uitgezet",
+          "de": "Der Privatsphäre-Modus wurde ausgeschaltet",
+          "fr": "Le mode confidentialité s’est désactivé",
+          "it": "La modalità privacy è stata disattivata",
+          "sv": "Integritetsläget inaktiverades",
+          "no": "Personvernmodus ble slått av",
+          "es": "El modo privacidad se ha desactivado",
+          "da": "Privatlivstilstand blev slået fra",
+          "ru": "Режим конфиденциальности выключен",
+          "pl": "Tryb prywatności został wyłączony",
+          "ko": "개인정보 보호 모드가 꺼지면",
+          "ar": "تم إيقاف وضع الخصوصية"
+        }
+      }
+    ],
+    "conditions": [
+      {
+        "id": "privacy_mode",
+        "title": {
+          "en": "Privacy mode is !{{on|off}}",
+          "nl": "Privacymodus is !{{aan|uit}}",
+          "de": "Der Privatsphäre-Modus ist !{{an|aus}}",
+          "fr": "Le mode confidentialité est !{{activé|désactivé}}",
+          "it": "La modalità privacy è !{{attiva|disattiva}}",
+          "sv": "Integritetsläget är !{{på|av}}",
+          "no": "Personvernmodus er !{{på|av}}",
+          "es": "El modo privacidad está !{{activado|desactivado}}",
+          "da": "Privatlivstilstand er !{{slået til|slået fra}}",
+          "ru": "Режим конфиденциальности !{{включен|выключен}}",
+          "pl": "Tryb prywatności jest !{{włączony|wyłączony}}",
+          "ko": "개인정보 보호 모드가 !{{켜져 있으면|꺼져 있으면}}",
+          "ar": "وضع الخصوصية !{{قيد التشغيل|متوقف}}"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "privacy_mode_on",
+        "title": {
+          "en": "Turn privacy mode on",
+          "nl": "Zet privacymodus aan",
+          "de": "Schalte den Privatsphäre-Modus ein",
+          "fr": "Activer le mode confidentialité",
+          "it": "Attiva la modalità privacy",
+          "sv": "Aktivera integritetsläget",
+          "no": "Slå på personvernmodus",
+          "es": "Activar el modo privacidad",
+          "da": "Slå privatlivstilstand til",
+          "ru": "Включить режим конфиденциальности",
+          "pl": "Włącz tryb prywatności",
+          "ko": "개인정보 보호 모드 켜기",
+          "ar": "تشغيل وضع الخصوصية"
+        }
+      },
+      {
+        "id": "privacy_mode_off",
+        "title": {
+          "en": "Turn privacy mode off",
+          "nl": "Zet privacymodus uit",
+          "de": "Schalte den Privatsphäre-Modus aus",
+          "fr": "Désactiver le mode confidentialité",
+          "it": "Disattiva la modalità privacy",
+          "sv": "Inaktivera integritetsläget",
+          "no": "Slå av personvernmodus",
+          "es": "Desactivar el modo privacidad",
+          "da": "Slå privatlivstilstand fra",
+          "ru": "Выключить режим конфиденциальности",
+          "pl": "Wyłącz tryb prywatności",
+          "ko": "개인정보 보호 모드 끄기",
+          "ar": "إيقاف وضع الخصوصية"
+        }
+      }
+    ]
+  }
+}

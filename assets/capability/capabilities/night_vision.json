@@ -1,0 +1,174 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Night vision mode",
+    "nl": "Nachtzichtmodus",
+    "de": "Nachtsichtmodus",
+    "fr": "Mode de vision nocturne",
+    "it": "Modalità visione notturna",
+    "sv": "Läge för mörkerseende",
+    "no": "Nattsynmodus",
+    "es": "Modo de visión nocturna",
+    "da": "Nattesynstilstand",
+    "ru": "Режим ночного видения",
+    "pl": "Tryb widzenia nocnego",
+    "ko": "야간 투시 모드",
+    "ar": "وضع الرؤية الليلية"
+  },
+  "desc": {
+    "en": "The camera’s night vision mode.",
+    "nl": "De nachtzichtmodus van de camera.",
+    "de": "Der Nachtsichtmodus der Kamera.",
+    "fr": "Le mode de vision nocturne de la caméra.",
+    "it": "La modalità di visione notturna della telecamera.",
+    "sv": "Kamerans mörkerseendeläge.",
+    "no": "Kameraets nattsynmodus.",
+    "es": "El modo de visión nocturna de la cámara.",
+    "da": "Kameraets nattesynstilstand.",
+    "ru": "Режим ночного видения камеры.",
+    "pl": "Tryb widzenia nocnego kamery.",
+    "ko": "카메라의 야간 투시 모드예요.",
+    "ar": "وضع الرؤية الليلية للكاميرا."
+  },
+  "values": [
+    {
+      "id": "on",
+      "title": {
+        "en": "On",
+        "nl": "Aan",
+        "de": "Ein",
+        "fr": "Activé",
+        "sv": "På",
+        "no": "På",
+        "es": "Activado",
+        "da": "Til",
+        "ru": "Вкл.",
+        "pl": "Wł",
+        "ko": "켜짐",
+        "ar": "تشغيل"
+      }
+    },
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "sv": "Av",
+        "no": "Av",
+        "es": "Desactivado",
+        "da": "Fra",
+        "ru": "Выкл.",
+        "pl": "Wył",
+        "ko": "꺼짐",
+        "ar": "إيقاف"
+      }
+    },
+    {
+      "id": "auto",
+      "title": {
+        "en": "Automatic",
+        "nl": "Automatisch",
+        "de": "Automatisch",
+        "fr": "Automatique",
+        "it": "Automatico",
+        "sv": "Automatiskt",
+        "no": "Automatisk",
+        "es": "Automático",
+        "da": "Automatisk",
+        "ru": "Автоматически",
+        "pl": "Automatyczny",
+        "ko": "자동",
+        "ar": "تلقائي"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "night_vision_changed",
+        "title": {
+          "en": "The night vision mode changed to",
+          "nl": "De nachtzichtmodus is veranderd naar",
+          "de": "Der Nachtsichtmodus wurde geändert auf",
+          "fr": "Le mode de vision nocturne est passé à",
+          "it": "La modalità visione notturna è passata a",
+          "sv": "Läget för mörkerseende ändrades till",
+          "no": "Nattsynmodusen ble endret til",
+          "es": "El modo de visión nocturna ha cambiado a",
+          "da": "Nattesynstilstanden er ændret til",
+          "ru": "Режим ночного видения изменен на:",
+          "pl": "Tryb widzenia nocnego zmienił się na",
+          "ko": "야간 투시 모드가 다음으로 변경되면",
+          "ar": "تم تغيير وضع الرؤية الليلية إلى"
+        },
+        "args": [
+          {
+            "name": "night_vision",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "night_vision_is",
+        "title": {
+          "en": "The night vision mode !{{is|is not}}",
+          "nl": "De nachtzichtmodus !{{is|is niet}}",
+          "de": "Der Nachtsichtmodus !{{ist|ist nicht}}",
+          "fr": "Le mode de vision nocturne !{{est|n’est pas}}",
+          "it": "La modalità visione notturna !{{è|non è}}",
+          "sv": "Läget för mörkerseende !{{är|är inte}}",
+          "no": "Nattsynmodusen !{{er|er ikke}}",
+          "es": "El modo de visión nocturna !{{está|no está}}",
+          "da": "Nattesynstilstanden !{{er|er ikke}}",
+          "ru": "Режим ночного видения!{{| не}}",
+          "pl": "Tryb widzenia nocnego !{{jest|nie jest}}",
+          "ko": "야간 투시 모드가 다음!{{이면|이 아니면}}",
+          "ar": "وضع الرؤية الليلية !{{هو|ليس}}"
+        },
+        "args": [
+          {
+            "name": "night_vision",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "night_vision_set",
+        "title": {
+          "en": "Set the night vision mode to",
+          "nl": "Stel de nachtzichtmodus in op",
+          "de": "Stelle den Nachtsichtmodus auf",
+          "fr": "Définir le mode de vision nocturne sur",
+          "it": "Imposta la modalità visione notturna su",
+          "sv": "Ställ in läget för mörkerseende på",
+          "no": "Sett nattsynmodusen til",
+          "es": "Ajustar el modo de visión nocturna en",
+          "da": "Indstil nattesynstilstanden til",
+          "ru": "Установить режим ночного видения на:",
+          "pl": "Ustaw tryb widzenia nocnego na",
+          "ko": "야간 투시 모드를 다음으로 설정",
+          "ar": "ضبط وضع الرؤية الليلية على"
+        },
+        "args": [
+          {
+            "name": "night_vision",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ]
+  }
+}
