@@ -85,54 +85,6 @@
         ]
       }
     ],
-    "conditions": [
-      {
-        "id": "ptz_speed_is",
-        "title": {
-          "en": "The movement speed !{{is|is not}}",
-          "nl": "De bewegingssnelheid !{{is|is niet}}",
-          "de": "Die Bewegungsgeschwindigkeit !{{ist|ist nicht}}",
-          "fr": "La vitesse de mouvement !{{est de|n’est pas de}}",
-          "it": "La velocità di movimento !{{è|non è}}",
-          "sv": "Rörelsehastigheten !{{är|är inte}}",
-          "no": "Bevegelseshastigheten !{{er|er ikke}}",
-          "es": "La velocidad de movimiento !{{es|no es}}",
-          "da": "Bevægelseshastigheden !{{er|er ikke}}",
-          "ru": "Скорость движения!{{| не}} равна",
-          "pl": "Prędkość ruchu !{{wynosi|nie wynosi}}",
-          "ko": "이동 속도가 다음!{{이면|이 아니면}}",
-          "ar": "سرعة الحركة !{{تساوي|لا تساوي}}"
-        },
-        "titleFormatted": {
-          "en": "The movement speed !{{is|is not}} [[ptz_speed]]",
-          "nl": "De bewegingssnelheid !{{is|is niet}} [[ptz_speed]]",
-          "de": "Die Bewegungsgeschwindigkeit !{{ist|ist nicht}} [[ptz_speed]]",
-          "fr": "La vitesse de mouvement !{{est de|n’est pas de}} [[ptz_speed]]",
-          "it": "La velocità di movimento !{{è|non è}} [[ptz_speed]]",
-          "sv": "Rörelsehastigheten !{{är|är inte}} [[ptz_speed]]",
-          "no": "Bevegelseshastigheten !{{er|er ikke}} [[ptz_speed]]",
-          "es": "La velocidad de movimiento !{{es|no es}} [[ptz_speed]]",
-          "da": "Bevægelseshastigheden !{{er|er ikke}} [[ptz_speed]]",
-          "ru": "Скорость движения!{{| не}} равна [[ptz_speed]]",
-          "pl": "Prędkość ruchu !{{wynosi|nie wynosi}} [[ptz_speed]]",
-          "ko": "이동 속도가 [[ptz_speed]]!{{이면|이 아니면}}",
-          "ar": "سرعة الحركة !{{تساوي|لا تساوي}} [[ptz_speed]]"
-        },
-        "args": [
-          {
-            "name": "ptz_speed",
-            "type": "range",
-            "min": 0,
-            "max": 1,
-            "step": 0.01,
-            "value": 0.5,
-            "label": "%",
-            "labelMultiplier": 100,
-            "labelDecimals": 0
-          }
-        ]
-      }
-    ],
     "actions": [
       {
         "id": "ptz_speed_set",

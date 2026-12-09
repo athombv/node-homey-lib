@@ -84,54 +84,6 @@
         ]
       }
     ],
-    "conditions": [
-      {
-        "id": "pan_set_is",
-        "title": {
-          "en": "The pan position !{{is|is not}}",
-          "nl": "De zwenkpositie !{{is|is niet}}",
-          "de": "Die Schwenkposition !{{ist|ist nicht}}",
-          "fr": "La position panoramique !{{est de|n’est pas de}}",
-          "it": "La posizione di panoramica !{{è|non è}}",
-          "sv": "Panoreringsläget !{{är|är inte}}",
-          "no": "Panoreringsposisjonen !{{er|er ikke}}",
-          "es": "La posición de giro !{{es|no es}}",
-          "da": "Panoreringspositionen !{{er|er ikke}}",
-          "ru": "Положение поворота!{{| не}} равно",
-          "pl": "Pozycja obrotu !{{wynosi|nie wynosi}}",
-          "ko": "팬 위치가 다음!{{이면|이 아니면}}",
-          "ar": "موضع التحريك الأفقي !{{يساوي|لا يساوي}}"
-        },
-        "titleFormatted": {
-          "en": "The pan position !{{is|is not}} [[pan_set]]",
-          "nl": "De zwenkpositie !{{is|is niet}} [[pan_set]]",
-          "de": "Die Schwenkposition !{{ist|ist nicht}} [[pan_set]]",
-          "fr": "La position panoramique !{{est de|n’est pas de}} [[pan_set]]",
-          "it": "La posizione di panoramica !{{è|non è}} [[pan_set]]",
-          "sv": "Panoreringsläget !{{är|är inte}} [[pan_set]]",
-          "no": "Panoreringsposisjonen !{{er|er ikke}} [[pan_set]]",
-          "es": "La posición de giro !{{es|no es}} [[pan_set]]",
-          "da": "Panoreringspositionen !{{er|er ikke}} [[pan_set]]",
-          "ru": "Положение поворота!{{| не}} равно [[pan_set]]",
-          "pl": "Pozycja obrotu !{{wynosi|nie wynosi}} [[pan_set]]",
-          "ko": "팬 위치가 [[pan_set]]!{{이면|이 아니면}}",
-          "ar": "موضع التحريك الأفقي !{{يساوي|لا يساوي}} [[pan_set]]"
-        },
-        "args": [
-          {
-            "name": "pan_set",
-            "type": "range",
-            "min": 0,
-            "max": 1,
-            "step": 0.001,
-            "value": 0.5,
-            "label": "%",
-            "labelMultiplier": 100,
-            "labelDecimals": 1
-          }
-        ]
-      }
-    ],
     "actions": [
       {
         "id": "pan_set",

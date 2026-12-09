@@ -16,19 +16,19 @@
     "ar": "التكبير"
   },
   "desc": {
-    "en": "Zooms the camera out (negative) or in (positive) at a fraction of the movement speed. 0 stops.",
-    "nl": "Zoomt de camera uit (negatief) of in (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera.",
-    "de": "Zoomt die Kamera heraus (negativ) oder hinein (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt.",
-    "fr": "Effectue un zoom arrière (négatif) ou avant (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement.",
-    "it": "Riduce (negativo) o aumenta (positivo) lo zoom della telecamera a una frazione della velocità di movimento. 0 ferma il movimento.",
-    "sv": "Zoomar kameran ut (negativt) eller in (positivt) med en andel av rörelsehastigheten. 0 stoppar.",
-    "no": "Zoomer kameraet ut (negativt) eller inn (positivt) med en andel av bevegelseshastigheten. 0 stopper.",
-    "es": "Aleja (negativo) o acerca (positivo) el zoom de la cámara a una fracción de la velocidad de movimiento. 0 detiene el movimiento.",
-    "da": "Zoomer kameraet ud (negativ) eller ind (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper.",
-    "ru": "Отдаляет (отрицательное значение) или приближает (положительное) изображение камеры с долей скорости движения. 0 — остановка.",
-    "pl": "Oddala (wartość ujemna) lub przybliża (dodatnia) obraz kamery z ułamkiem prędkości ruchu. 0 zatrzymuje.",
-    "ko": "카메라를 이동 속도의 일정 비율로 축소(음수) 또는 확대(양수)해요. 0이면 멈춰요.",
-    "ar": "يصغّر (سالب) أو يكبّر (موجب) صورة الكاميرا بجزء من سرعة الحركة. 0 يوقفها."
+    "en": "Zooms the camera out (negative) or in (positive) at a fraction of the movement speed. 0 stops. Without a duration, the driver stops the move 3 seconds after the last value.",
+    "nl": "Zoomt de camera uit (negatief) of in (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera. Zonder duur stopt de driver de beweging 3 seconden na de laatste waarde.",
+    "de": "Zoomt die Kamera heraus (negativ) oder hinein (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt. Ohne Dauer stoppt der Treiber die Bewegung 3 Sekunden nach dem letzten Wert.",
+    "fr": "Effectue un zoom arrière (négatif) ou avant (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement. Sans durée, le pilote arrête le mouvement 3 secondes après la dernière valeur.",
+    "it": "Riduce (negativo) o aumenta (positivo) lo zoom della telecamera a una frazione della velocità di movimento. 0 ferma il movimento. Senza durata, il driver ferma il movimento 3 secondi dopo l’ultimo valore.",
+    "sv": "Zoomar kameran ut (negativt) eller in (positivt) med en andel av rörelsehastigheten. 0 stoppar. Utan varaktighet stoppar drivrutinen rörelsen 3 sekunder efter det senaste värdet.",
+    "no": "Zoomer kameraet ut (negativt) eller inn (positivt) med en andel av bevegelseshastigheten. 0 stopper. Uten varighet stopper driveren bevegelsen 3 sekunder etter den siste verdien.",
+    "es": "Aleja (negativo) o acerca (positivo) el zoom de la cámara a una fracción de la velocidad de movimiento. 0 detiene el movimiento. Sin duración, el controlador detiene el movimiento 3 segundos después del último valor.",
+    "da": "Zoomer kameraet ud (negativ) eller ind (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper. Uden varighed stopper driveren bevægelsen 3 sekunder efter den seneste værdi.",
+    "ru": "Отдаляет (отрицательное значение) или приближает (положительное) изображение камеры с долей скорости движения. 0 — остановка. Без длительности драйвер останавливает движение через 3 секунды после последнего значения.",
+    "pl": "Oddala (wartość ujemna) lub przybliża (dodatnia) obraz kamery z ułamkiem prędkości ruchu. 0 zatrzymuje. Bez czasu trwania sterownik zatrzymuje ruch 3 sekundy po ostatniej wartości.",
+    "ko": "카메라를 이동 속도의 일정 비율로 축소(음수) 또는 확대(양수)해요. 0이면 멈춰요. 지속 시간이 없으면 드라이버가 마지막 값 이후 3초 뒤에 움직임을 멈춰요.",
+    "ar": "يصغّر (سالب) أو يكبّر (موجب) صورة الكاميرا بجزء من سرعة الحركة. 0 يوقفها. من دون مدة، يوقف برنامج التشغيل الحركة بعد 3 ثوانٍ من آخر قيمة."
   },
   "min": -1,
   "max": 1,
@@ -59,19 +59,19 @@
           "ar": "ضبط تكبير الكاميرا"
         },
         "titleFormatted": {
-          "en": "Zoom the camera [[direction]]",
-          "nl": "Zoom de camera [[direction]]",
-          "de": "Zoome mit der Kamera [[direction]]",
-          "fr": "Faire un zoom [[direction]] avec la caméra",
-          "it": "Fai uno zoom [[direction]] con la telecamera",
-          "sv": "Zooma kameran [[direction]]",
-          "no": "Zoom kameraet [[direction]]",
-          "es": "[[direction]] el zoom de la cámara",
-          "da": "Zoom kameraet [[direction]]",
-          "ru": "[[direction]] изображение камеры",
-          "pl": "[[direction]] obraz kamery",
-          "ko": "카메라 [[direction]]",
-          "ar": "[[direction]] صورة الكاميرا"
+          "en": "Zoom the camera [[direction]] for [[duration]] [[unit]]",
+          "nl": "Zoom de camera [[direction]] gedurende [[duration]] [[unit]]",
+          "de": "Zoome mit der Kamera [[direction]] für [[duration]] [[unit]]",
+          "fr": "Faire un zoom [[direction]] avec la caméra pendant [[duration]] [[unit]]",
+          "it": "Fai uno zoom [[direction]] con la telecamera per [[duration]] [[unit]]",
+          "sv": "Zooma kameran [[direction]] i [[duration]] [[unit]]",
+          "no": "Zoom kameraet [[direction]] i [[duration]] [[unit]]",
+          "es": "[[direction]] el zoom de la cámara durante [[duration]] [[unit]]",
+          "da": "Zoom kameraet [[direction]] i [[duration]] [[unit]]",
+          "ru": "[[direction]] изображение камеры в течение [[duration]] [[unit]]",
+          "pl": "[[direction]] obraz kamery przez [[duration]] [[unit]]",
+          "ko": "[[duration]][[unit]] 동안 카메라 [[direction]]",
+          "ar": "[[direction]] صورة الكاميرا لمدة [[duration]] [[unit]]"
         },
         "args": [
           {
@@ -112,6 +112,54 @@
                   "pl": "Oddal",
                   "ko": "축소",
                   "ar": "تصغير"
+                }
+              }
+            ]
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "min": 0.1,
+            "step": 0.1
+          },
+          {
+            "name": "unit",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "seconds",
+                "title": {
+                  "en": "Seconds",
+                  "nl": "Seconden",
+                  "de": "Sekunden",
+                  "fr": "Secondes",
+                  "it": "Secondi",
+                  "sv": "Sekunder",
+                  "no": "Sekunder",
+                  "es": "Segundos",
+                  "da": "Sekunder",
+                  "ru": "Секунды",
+                  "pl": "Sekundy",
+                  "ko": "초",
+                  "ar": "ثانية/ثوانٍ"
+                }
+              },
+              {
+                "id": "minutes",
+                "title": {
+                  "en": "Minutes",
+                  "nl": "Minuten",
+                  "de": "Minuten",
+                  "fr": "Minutes",
+                  "it": "Minuti",
+                  "sv": "Minuter",
+                  "no": "Minutter",
+                  "es": "Minutos",
+                  "da": "Minutter",
+                  "ru": "Минуты",
+                  "pl": "Minuty",
+                  "ko": "분",
+                  "ar": "دقيقة/دقائق"
                 }
               }
             ]

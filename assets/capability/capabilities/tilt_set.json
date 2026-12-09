@@ -84,54 +84,6 @@
         ]
       }
     ],
-    "conditions": [
-      {
-        "id": "tilt_set_is",
-        "title": {
-          "en": "The tilt position !{{is|is not}}",
-          "nl": "De kantelpositie !{{is|is niet}}",
-          "de": "Die Neigeposition !{{ist|ist nicht}}",
-          "fr": "La position d’inclinaison !{{est de|n’est pas de}}",
-          "it": "La posizione di inclinazione !{{è|non è}}",
-          "sv": "Lutningsläget !{{är|är inte}}",
-          "no": "Vippeposisjonen !{{er|er ikke}}",
-          "es": "La posición de inclinación !{{es|no es}}",
-          "da": "Vippepositionen !{{er|er ikke}}",
-          "ru": "Положение наклона!{{| не}} равно",
-          "pl": "Pozycja pochylenia !{{wynosi|nie wynosi}}",
-          "ko": "틸트 위치가 다음!{{이면|이 아니면}}",
-          "ar": "موضع الإمالة !{{يساوي|لا يساوي}}"
-        },
-        "titleFormatted": {
-          "en": "The tilt position !{{is|is not}} [[tilt_set]]",
-          "nl": "De kantelpositie !{{is|is niet}} [[tilt_set]]",
-          "de": "Die Neigeposition !{{ist|ist nicht}} [[tilt_set]]",
-          "fr": "La position d’inclinaison !{{est de|n’est pas de}} [[tilt_set]]",
-          "it": "La posizione di inclinazione !{{è|non è}} [[tilt_set]]",
-          "sv": "Lutningsläget !{{är|är inte}} [[tilt_set]]",
-          "no": "Vippeposisjonen !{{er|er ikke}} [[tilt_set]]",
-          "es": "La posición de inclinación !{{es|no es}} [[tilt_set]]",
-          "da": "Vippepositionen !{{er|er ikke}} [[tilt_set]]",
-          "ru": "Положение наклона!{{| не}} равно [[tilt_set]]",
-          "pl": "Pozycja pochylenia !{{wynosi|nie wynosi}} [[tilt_set]]",
-          "ko": "틸트 위치가 [[tilt_set]]!{{이면|이 아니면}}",
-          "ar": "موضع الإمالة !{{يساوي|لا يساوي}} [[tilt_set]]"
-        },
-        "args": [
-          {
-            "name": "tilt_set",
-            "type": "range",
-            "min": 0,
-            "max": 1,
-            "step": 0.001,
-            "value": 0.5,
-            "label": "%",
-            "labelMultiplier": 100,
-            "labelDecimals": 1
-          }
-        ]
-      }
-    ],
     "actions": [
       {
         "id": "tilt_set",

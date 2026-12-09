@@ -16,19 +16,19 @@
     "ar": "تحريك أفقي"
   },
   "desc": {
-    "en": "Pans the camera left (negative) or right (positive) at a fraction of the movement speed. 0 stops.",
-    "nl": "Zwenkt de camera naar links (negatief) of rechts (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera.",
-    "de": "Schwenkt die Kamera nach links (negativ) oder rechts (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt.",
-    "fr": "Fait pivoter la caméra vers la gauche (négatif) ou la droite (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement.",
-    "it": "Ruota la telecamera a sinistra (negativo) o a destra (positivo) a una frazione della velocità di movimento. 0 ferma il movimento.",
-    "sv": "Panorerar kameran åt vänster (negativt) eller höger (positivt) med en andel av rörelsehastigheten. 0 stoppar.",
-    "no": "Panorerer kameraet mot venstre (negativt) eller høyre (positivt) med en andel av bevegelseshastigheten. 0 stopper.",
-    "es": "Gira la cámara a la izquierda (negativo) o a la derecha (positivo) a una fracción de la velocidad de movimiento. 0 detiene el movimiento.",
-    "da": "Panorerer kameraet til venstre (negativ) eller højre (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper.",
-    "ru": "Поворачивает камеру влево (отрицательное значение) или вправо (положительное) с долей скорости движения. 0 — остановка.",
-    "pl": "Obraca kamerę w lewo (wartość ujemna) lub w prawo (dodatnia) z ułamkiem prędkości ruchu. 0 zatrzymuje.",
-    "ko": "카메라를 이동 속도의 일정 비율로 왼쪽(음수) 또는 오른쪽(양수)으로 회전해요. 0이면 멈춰요.",
-    "ar": "يحرّك الكاميرا أفقيًا إلى اليسار (سالب) أو اليمين (موجب) بجزء من سرعة الحركة. 0 يوقفها."
+    "en": "Pans the camera left (negative) or right (positive) at a fraction of the movement speed. 0 stops. Without a duration, the driver stops the move 3 seconds after the last value.",
+    "nl": "Zwenkt de camera naar links (negatief) of rechts (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera. Zonder duur stopt de driver de beweging 3 seconden na de laatste waarde.",
+    "de": "Schwenkt die Kamera nach links (negativ) oder rechts (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt. Ohne Dauer stoppt der Treiber die Bewegung 3 Sekunden nach dem letzten Wert.",
+    "fr": "Fait pivoter la caméra vers la gauche (négatif) ou la droite (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement. Sans durée, le pilote arrête le mouvement 3 secondes après la dernière valeur.",
+    "it": "Ruota la telecamera a sinistra (negativo) o a destra (positivo) a una frazione della velocità di movimento. 0 ferma il movimento. Senza durata, il driver ferma il movimento 3 secondi dopo l’ultimo valore.",
+    "sv": "Panorerar kameran åt vänster (negativt) eller höger (positivt) med en andel av rörelsehastigheten. 0 stoppar. Utan varaktighet stoppar drivrutinen rörelsen 3 sekunder efter det senaste värdet.",
+    "no": "Panorerer kameraet mot venstre (negativt) eller høyre (positivt) med en andel av bevegelseshastigheten. 0 stopper. Uten varighet stopper driveren bevegelsen 3 sekunder etter den siste verdien.",
+    "es": "Gira la cámara a la izquierda (negativo) o a la derecha (positivo) a una fracción de la velocidad de movimiento. 0 detiene el movimiento. Sin duración, el controlador detiene el movimiento 3 segundos después del último valor.",
+    "da": "Panorerer kameraet til venstre (negativ) eller højre (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper. Uden varighed stopper driveren bevægelsen 3 sekunder efter den seneste værdi.",
+    "ru": "Поворачивает камеру влево (отрицательное значение) или вправо (положительное) с долей скорости движения. 0 — остановка. Без длительности драйвер останавливает движение через 3 секунды после последнего значения.",
+    "pl": "Obraca kamerę w lewo (wartość ujemna) lub w prawo (dodatnia) z ułamkiem prędkości ruchu. 0 zatrzymuje. Bez czasu trwania sterownik zatrzymuje ruch 3 sekundy po ostatniej wartości.",
+    "ko": "카메라를 이동 속도의 일정 비율로 왼쪽(음수) 또는 오른쪽(양수)으로 회전해요. 0이면 멈춰요. 지속 시간이 없으면 드라이버가 마지막 값 이후 3초 뒤에 움직임을 멈춰요.",
+    "ar": "يحرّك الكاميرا أفقيًا إلى اليسار (سالب) أو اليمين (موجب) بجزء من سرعة الحركة. 0 يوقفها. من دون مدة، يوقف برنامج التشغيل الحركة بعد 3 ثوانٍ من آخر قيمة."
   },
   "min": -1,
   "max": 1,
@@ -59,19 +59,19 @@
           "ar": "تحريك الكاميرا أفقيًا"
         },
         "titleFormatted": {
-          "en": "Pan the camera [[direction]]",
-          "nl": "Zwenk de camera naar [[direction]]",
-          "de": "Schwenke die Kamera nach [[direction]]",
-          "fr": "Faire pivoter la caméra vers la [[direction]]",
-          "it": "Ruota la telecamera a [[direction]]",
-          "sv": "Panorera kameran åt [[direction]]",
-          "no": "Panorer kameraet mot [[direction]]",
-          "es": "Girar la cámara a la [[direction]]",
-          "da": "Panorer kameraet til [[direction]]",
-          "ru": "Повернуть камеру [[direction]]",
-          "pl": "Obróć kamerę [[direction]]",
-          "ko": "카메라를 [[direction]] 방향으로 팬",
-          "ar": "تحريك الكاميرا أفقيًا باتجاه [[direction]]"
+          "en": "Pan the camera [[direction]] for [[duration]] [[unit]]",
+          "nl": "Zwenk de camera naar [[direction]] gedurende [[duration]] [[unit]]",
+          "de": "Schwenke die Kamera nach [[direction]] für [[duration]] [[unit]]",
+          "fr": "Faire pivoter la caméra vers la [[direction]] pendant [[duration]] [[unit]]",
+          "it": "Ruota la telecamera a [[direction]] per [[duration]] [[unit]]",
+          "sv": "Panorera kameran åt [[direction]] i [[duration]] [[unit]]",
+          "no": "Panorer kameraet mot [[direction]] i [[duration]] [[unit]]",
+          "es": "Girar la cámara a la [[direction]] durante [[duration]] [[unit]]",
+          "da": "Panorer kameraet til [[direction]] i [[duration]] [[unit]]",
+          "ru": "Повернуть камеру [[direction]] в течение [[duration]] [[unit]]",
+          "pl": "Obróć kamerę [[direction]] przez [[duration]] [[unit]]",
+          "ko": "카메라를 [[direction]] 방향으로 [[duration]][[unit]] 동안 팬",
+          "ar": "تحريك الكاميرا أفقيًا باتجاه [[direction]] لمدة [[duration]] [[unit]]"
         },
         "args": [
           {
@@ -112,6 +112,54 @@
                   "pl": "W prawo",
                   "ko": "오른쪽",
                   "ar": "يمين"
+                }
+              }
+            ]
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "min": 0.1,
+            "step": 0.1
+          },
+          {
+            "name": "unit",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "seconds",
+                "title": {
+                  "en": "Seconds",
+                  "nl": "Seconden",
+                  "de": "Sekunden",
+                  "fr": "Secondes",
+                  "it": "Secondi",
+                  "sv": "Sekunder",
+                  "no": "Sekunder",
+                  "es": "Segundos",
+                  "da": "Sekunder",
+                  "ru": "Секунды",
+                  "pl": "Sekundy",
+                  "ko": "초",
+                  "ar": "ثانية/ثوانٍ"
+                }
+              },
+              {
+                "id": "minutes",
+                "title": {
+                  "en": "Minutes",
+                  "nl": "Minuten",
+                  "de": "Minuten",
+                  "fr": "Minutes",
+                  "it": "Minuti",
+                  "sv": "Minuter",
+                  "no": "Minutter",
+                  "es": "Minutos",
+                  "da": "Minutter",
+                  "ru": "Минуты",
+                  "pl": "Minuty",
+                  "ko": "분",
+                  "ar": "دقيقة/دقائق"
                 }
               }
             ]

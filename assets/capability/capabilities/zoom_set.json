@@ -84,54 +84,6 @@
         ]
       }
     ],
-    "conditions": [
-      {
-        "id": "zoom_set_is",
-        "title": {
-          "en": "The zoom position !{{is|is not}}",
-          "nl": "De zoompositie !{{is|is niet}}",
-          "de": "Die Zoomposition !{{ist|ist nicht}}",
-          "fr": "La position du zoom !{{est de|n’est pas de}}",
-          "it": "La posizione dello zoom !{{è|non è}}",
-          "sv": "Zoomläget !{{är|är inte}}",
-          "no": "Zoomposisjonen !{{er|er ikke}}",
-          "es": "La posición del zoom !{{es|no es}}",
-          "da": "Zoompositionen !{{er|er ikke}}",
-          "ru": "Положение зума!{{| не}} равно",
-          "pl": "Pozycja zoomu !{{wynosi|nie wynosi}}",
-          "ko": "줌 위치가 다음!{{이면|이 아니면}}",
-          "ar": "موضع التكبير !{{يساوي|لا يساوي}}"
-        },
-        "titleFormatted": {
-          "en": "The zoom position !{{is|is not}} [[zoom_set]]",
-          "nl": "De zoompositie !{{is|is niet}} [[zoom_set]]",
-          "de": "Die Zoomposition !{{ist|ist nicht}} [[zoom_set]]",
-          "fr": "La position du zoom !{{est de|n’est pas de}} [[zoom_set]]",
-          "it": "La posizione dello zoom !{{è|non è}} [[zoom_set]]",
-          "sv": "Zoomläget !{{är|är inte}} [[zoom_set]]",
-          "no": "Zoomposisjonen !{{er|er ikke}} [[zoom_set]]",
-          "es": "La posición del zoom !{{es|no es}} [[zoom_set]]",
-          "da": "Zoompositionen !{{er|er ikke}} [[zoom_set]]",
-          "ru": "Положение зума!{{| не}} равно [[zoom_set]]",
-          "pl": "Pozycja zoomu !{{wynosi|nie wynosi}} [[zoom_set]]",
-          "ko": "줌 위치가 [[zoom_set]]!{{이면|이 아니면}}",
-          "ar": "موضع التكبير !{{يساوي|لا يساوي}} [[zoom_set]]"
-        },
-        "args": [
-          {
-            "name": "zoom_set",
-            "type": "range",
-            "min": 0,
-            "max": 1,
-            "step": 0.001,
-            "value": 0.5,
-            "label": "%",
-            "labelMultiplier": 100,
-            "labelDecimals": 1
-          }
-        ]
-      }
-    ],
     "actions": [
       {
         "id": "zoom_set",
