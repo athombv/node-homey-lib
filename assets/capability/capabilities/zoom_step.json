@@ -12,7 +12,7 @@
     "da": "Zoomtrin",
     "ru": "Шаг зума",
     "pl": "Krok zoomu",
-    "ko": "줌 단계",
+    "ko": "줌 조절량",
     "ar": "خطوة التكبير"
   },
   "desc": {
@@ -27,7 +27,7 @@
     "da": "Zoomer kameraet med denne brøkdel af zoomområdet, negativ for at zoome ud.",
     "ru": "Изменяет зум камеры на эту долю диапазона зума, отрицательное значение — отдаление.",
     "pl": "Zmienia zoom kamery o tę część zakresu zoomu, wartość ujemna oddala.",
-    "ko": "카메라를 줌 범위의 이 비율만큼 확대해요. 음수면 축소해요.",
+    "ko": "카메라의 줌 범위를 지정한 비율만큼 조절해요. 음수는 축소를 의미해요.",
     "ar": "يغيّر تكبير الكاميرا بهذا الجزء من نطاق التكبير، والقيمة السالبة للتصغير."
   },
   "min": -1,

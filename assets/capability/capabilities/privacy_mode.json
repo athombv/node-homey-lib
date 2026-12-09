@@ -12,7 +12,7 @@
     "da": "Privatlivstilstand",
     "ru": "Режим конфиденциальности",
     "pl": "Tryb prywatności",
-    "ko": "개인정보 보호 모드",
+    "ko": "프라이버시 모드",
     "ar": "وضع الخصوصية"
   },
   "desc": {
@@ -27,7 +27,7 @@
     "da": "Sand, mens kameraet ikke overvåger.",
     "ru": "Истина, пока камера не ведёт наблюдение.",
     "pl": "Prawda, gdy kamera nie obserwuje.",
-    "ko": "카메라가 보고 있지 않은 동안 참이에요.",
+    "ko": "프라이버시 모드가 켜져 있으면 카메라 촬영이 중지돼요.",
     "ar": "صحيح أثناء توقف الكاميرا عن المراقبة."
   },
   "insights": true,
@@ -43,7 +43,7 @@
     "da": "Privatliv til",
     "ru": "Конфиденциальность включена",
     "pl": "Prywatność włączona",
-    "ko": "개인정보 보호 켜짐",
+    "ko": "프라이버시 모드 켜짐",
     "ar": "الخصوصية قيد التشغيل"
   },
   "insightsTitleFalse": {
@@ -58,7 +58,7 @@
     "da": "Privatliv fra",
     "ru": "Конфиденциальность выключена",
     "pl": "Prywatność wyłączona",
-    "ko": "개인정보 보호 꺼짐",
+    "ko": "프라이버시 모드 꺼짐",
     "ar": "الخصوصية متوقفة"
   },
   "getable": true,
@@ -81,7 +81,7 @@
           "da": "Privatlivstilstand blev slået til",
           "ru": "Режим конфиденциальности включен",
           "pl": "Tryb prywatności został włączony",
-          "ko": "개인정보 보호 모드가 켜지면",
+          "ko": "프라이버시 모드가 켜지면",
           "ar": "تم تشغيل وضع الخصوصية"
         }
       },
@@ -99,7 +99,7 @@
           "da": "Privatlivstilstand blev slået fra",
           "ru": "Режим конфиденциальности выключен",
           "pl": "Tryb prywatności został wyłączony",
-          "ko": "개인정보 보호 모드가 꺼지면",
+          "ko": "프라이버시 모드가 꺼지면",
           "ar": "تم إيقاف وضع الخصوصية"
         }
       }
@@ -119,7 +119,7 @@
           "da": "Privatlivstilstand er !{{slået til|slået fra}}",
           "ru": "Режим конфиденциальности !{{включен|выключен}}",
           "pl": "Tryb prywatności jest !{{włączony|wyłączony}}",
-          "ko": "개인정보 보호 모드가 !{{켜져 있으면|꺼져 있으면}}",
+          "ko": "프라이버시 모드가 !{{켜져 있으면|꺼져 있으면}}",
           "ar": "وضع الخصوصية !{{قيد التشغيل|متوقف}}"
         }
       }
@@ -139,7 +139,7 @@
           "da": "Slå privatlivstilstand til",
           "ru": "Включить режим конфиденциальности",
           "pl": "Włącz tryb prywatności",
-          "ko": "개인정보 보호 모드 켜기",
+          "ko": "프라이버시 모드 켜기",
           "ar": "تشغيل وضع الخصوصية"
         }
       },
@@ -157,7 +157,7 @@
           "da": "Slå privatlivstilstand fra",
           "ru": "Выключить режим конфиденциальности",
           "pl": "Wyłącz tryb prywatności",
-          "ko": "개인정보 보호 모드 끄기",
+          "ko": "프라이버시 모드 끄기",
           "ar": "إيقاف وضع الخصوصية"
         }
       }
