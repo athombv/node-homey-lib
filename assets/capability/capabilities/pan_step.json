@@ -1,0 +1,135 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Pan step",
+    "nl": "Zwenkstap",
+    "de": "Schwenkschritt",
+    "fr": "Pas de panoramique",
+    "it": "Passo di panoramica",
+    "sv": "Panoreringssteg",
+    "no": "Panoreringstrinn",
+    "es": "Paso de giro",
+    "da": "Panoreringstrin",
+    "ru": "Шаг поворота",
+    "pl": "Krok obrotu",
+    "ko": "팬 회전 각도",
+    "ar": "خطوة التحريك الأفقي"
+  },
+  "desc": {
+    "en": "Pans the camera this many degrees, negative to the left.",
+    "nl": "Zwenkt de camera dit aantal graden, negatief naar links.",
+    "de": "Schwenkt die Kamera um diese Anzahl Grad, negativ nach links.",
+    "fr": "Fait pivoter la caméra de ce nombre de degrés, négatif vers la gauche.",
+    "it": "Ruota la telecamera di questo numero di gradi, negativo verso sinistra.",
+    "sv": "Panorerar kameran så här många grader, negativt åt vänster.",
+    "no": "Panorerer kameraet så mange grader, negativt mot venstre.",
+    "es": "Gira la cámara este número de grados, negativo hacia la izquierda.",
+    "da": "Panorerer kameraet så mange grader, negativ til venstre.",
+    "ru": "Поворачивает камеру на это количество градусов, отрицательное значение — влево.",
+    "pl": "Obraca kamerę o tyle stopni, wartość ujemna w lewo.",
+    "ko": "카메라를 이 각도만큼 좌우로 회전해요. 음수는 왼쪽이에요.",
+    "ar": "يحرّك الكاميرا أفقيًا بهذا العدد من الدرجات، والقيمة السالبة إلى اليسار."
+  },
+  "min": -360,
+  "max": 360,
+  "step": 1,
+  "decimals": 0,
+  "units": {
+    "en": "°"
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "pan_step",
+        "title": {
+          "en": "Pan the camera by",
+          "nl": "Zwenk de camera met",
+          "de": "Schwenke die Kamera um",
+          "fr": "Faire pivoter la caméra de",
+          "it": "Ruota la telecamera di",
+          "sv": "Panorera kameran med",
+          "no": "Panorer kameraet med",
+          "es": "Girar la cámara un número de grados",
+          "da": "Panorer kameraet med",
+          "ru": "Повернуть камеру на",
+          "pl": "Obróć kamerę o",
+          "ko": "카메라를 다음만큼 팬",
+          "ar": "تحريك الكاميرا أفقيًا بمقدار"
+        },
+        "titleFormatted": {
+          "en": "Pan the camera [[direction]] by [[degrees]]",
+          "nl": "Zwenk de camera [[degrees]] naar [[direction]]",
+          "de": "Schwenke die Kamera um [[degrees]] nach [[direction]]",
+          "fr": "Faire pivoter la caméra de [[degrees]] vers la [[direction]]",
+          "it": "Ruota la telecamera di [[degrees]] a [[direction]]",
+          "sv": "Panorera kameran [[degrees]] åt [[direction]]",
+          "no": "Panorer kameraet [[degrees]] mot [[direction]]",
+          "es": "Girar la cámara [[degrees]] a la [[direction]]",
+          "da": "Panorer kameraet [[degrees]] til [[direction]]",
+          "ru": "Повернуть камеру [[direction]] на [[degrees]]",
+          "pl": "Obróć kamerę [[direction]] o [[degrees]]",
+          "ko": "카메라를 [[direction]] 방향으로 [[degrees]]만큼 팬",
+          "ar": "تحريك الكاميرا أفقيًا باتجاه [[direction]] بمقدار [[degrees]]"
+        },
+        "args": [
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "left",
+                "title": {
+                  "en": "Left",
+                  "nl": "Links",
+                  "de": "Links",
+                  "fr": "Gauche",
+                  "it": "Sinistra",
+                  "sv": "Vänster",
+                  "no": "Venstre",
+                  "es": "Izquierda",
+                  "da": "Venstre",
+                  "ru": "Влево",
+                  "pl": "W lewo",
+                  "ko": "왼쪽",
+                  "ar": "يسار"
+                }
+              },
+              {
+                "id": "right",
+                "title": {
+                  "en": "Right",
+                  "nl": "Rechts",
+                  "de": "Rechts",
+                  "fr": "Droite",
+                  "it": "Destra",
+                  "sv": "Höger",
+                  "no": "Høyre",
+                  "es": "Derecha",
+                  "da": "Højre",
+                  "ru": "Вправо",
+                  "pl": "W prawo",
+                  "ko": "오른쪽",
+                  "ar": "يمين"
+                }
+              }
+            ]
+          },
+          {
+            "name": "degrees",
+            "type": "range",
+            "min": 1,
+            "max": 360,
+            "step": 1,
+            "value": 10,
+            "label": "°",
+            "labelDecimals": 0
+          }
+        ]
+      }
+    ]
+  }
+}
