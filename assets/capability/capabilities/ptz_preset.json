@@ -1,0 +1,87 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Camera preset",
+    "nl": "Camerapreset",
+    "de": "Kamera-Preset",
+    "fr": "Préréglage de la caméra",
+    "it": "Preset della telecamera",
+    "sv": "Kameraförinställning",
+    "no": "Kameraforhåndsinnstilling",
+    "es": "Preajuste de la cámara",
+    "da": "Kameraforudindstilling",
+    "ru": "Предустановка камеры",
+    "pl": "Preset kamery",
+    "ko": "카메라 프리셋",
+    "ar": "إعداد مسبق للكاميرا"
+  },
+  "desc": {
+    "en": "Moves the camera to a preset saved in the camera. The values are set per device.",
+    "nl": "Beweegt de camera naar een preset die in de camera is opgeslagen. De waarden worden per apparaat ingesteld.",
+    "de": "Bewegt die Kamera zu einem in der Kamera gespeicherten Preset. Die Werte werden pro Gerät festgelegt.",
+    "fr": "Déplace la caméra vers un préréglage enregistré dans la caméra. Les valeurs sont définies par appareil.",
+    "it": "Sposta la telecamera su un preset salvato nella telecamera. I valori sono impostati per dispositivo.",
+    "sv": "Flyttar kameran till en förinställning som sparats i kameran. Värdena anges per enhet.",
+    "no": "Flytter kameraet til en forhåndsinnstilling som er lagret i kameraet. Verdiene angis per enhet.",
+    "es": "Mueve la cámara a un preajuste guardado en la cámara. Los valores se definen por dispositivo.",
+    "da": "Flytter kameraet til en forudindstilling, der er gemt i kameraet. Værdierne angives pr. enhed.",
+    "ru": "Перемещает камеру в предустановку, сохранённую в камере. Значения задаются для каждого устройства.",
+    "pl": "Przesuwa kamerę do presetu zapisanego w kamerze. Wartości są ustawiane osobno dla każdego urządzenia.",
+    "ko": "카메라에 저장된 프리셋으로 카메라를 이동해요. 값은 기기마다 설정돼요.",
+    "ar": "ينقل الكاميرا إلى إعداد مسبق محفوظ في الكاميرا. تُحدَّد القيم لكل جهاز."
+  },
+  "values": [
+    {
+      "id": "home",
+      "title": {
+        "en": "Home",
+        "nl": "Beginpositie",
+        "de": "Ausgangsposition",
+        "fr": "Position d’origine",
+        "it": "Posizione iniziale",
+        "sv": "Hemläge",
+        "no": "Hjemposisjon",
+        "es": "Posición inicial",
+        "da": "Hjemposition",
+        "ru": "Исходное положение",
+        "pl": "Pozycja początkowa",
+        "ko": "홈",
+        "ar": "الموضع الافتراضي"
+      }
+    }
+  ],
+  "getable": false,
+  "setable": true,
+  "uiComponent": "picker",
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "ptz_preset_set",
+        "highlight": true,
+        "title": {
+          "en": "Move the camera to preset",
+          "nl": "Beweeg de camera naar preset",
+          "de": "Bewege die Kamera zum Preset",
+          "fr": "Déplacer la caméra vers le préréglage",
+          "it": "Sposta la telecamera sul preset",
+          "sv": "Flytta kameran till förinställningen",
+          "no": "Flytt kameraet til forhåndsinnstillingen",
+          "es": "Mover la cámara al preajuste",
+          "da": "Flyt kameraet til forudindstillingen",
+          "ru": "Переместить камеру в предустановку",
+          "pl": "Przesuń kamerę do presetu",
+          "ko": "카메라를 다음 프리셋으로 이동",
+          "ar": "نقل الكاميرا إلى الإعداد المسبق"
+        },
+        "args": [
+          {
+            "name": "ptz_preset",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ]
+  }
+}

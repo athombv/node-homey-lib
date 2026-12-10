@@ -1,0 +1,122 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Movement speed",
+    "nl": "Bewegingssnelheid",
+    "de": "Bewegungsgeschwindigkeit",
+    "fr": "Vitesse de mouvement",
+    "it": "Velocità di movimento",
+    "sv": "Rörelsehastighet",
+    "no": "Bevegelseshastighet",
+    "es": "Velocidad de movimiento",
+    "da": "Bevægelseshastighed",
+    "ru": "Скорость движения",
+    "pl": "Prędkość ruchu",
+    "ko": "이동 속도",
+    "ar": "سرعة الحركة"
+  },
+  "desc": {
+    "en": "The speed at which the camera pans, tilts and zooms.",
+    "nl": "De snelheid waarmee de camera zwenkt, kantelt en zoomt.",
+    "de": "Die Geschwindigkeit, mit der die Kamera schwenkt, neigt und zoomt.",
+    "fr": "La vitesse à laquelle la caméra pivote, s’incline et zoome.",
+    "it": "La velocità con cui la telecamera ruota, si inclina ed esegue lo zoom.",
+    "sv": "Hastigheten som kameran panorerar, lutar och zoomar med.",
+    "no": "Hastigheten kameraet panorerer, vipper og zoomer med.",
+    "es": "La velocidad a la que la cámara gira, se inclina y hace zoom.",
+    "da": "Hastigheden, som kameraet panorerer, vipper og zoomer med.",
+    "ru": "Скорость поворота, наклона и зума камеры.",
+    "pl": "Prędkość obrotu, pochylania i zoomu kamery.",
+    "ko": "카메라가 팬, 틸트, 줌하는 속도예요.",
+    "ar": "السرعة التي تتحرك بها الكاميرا أفقيًا وتميل وتكبّر بها."
+  },
+  "min": 0,
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
+  "units": {
+    "en": "%"
+  },
+  "getable": true,
+  "setable": true,
+  "insights": false,
+  "uiComponent": "slider",
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "ptz_speed_changed",
+        "title": {
+          "en": "The movement speed changed",
+          "nl": "De bewegingssnelheid is veranderd",
+          "de": "Die Bewegungsgeschwindigkeit wurde geändert",
+          "fr": "La vitesse de mouvement a changé",
+          "it": "La velocità di movimento è cambiata",
+          "sv": "Rörelsehastigheten ändrades",
+          "no": "Bevegelseshastigheten ble endret",
+          "es": "La velocidad de movimiento ha cambiado",
+          "da": "Bevægelseshastigheden ændrede sig",
+          "ru": "Скорость движения изменена",
+          "pl": "Prędkość ruchu zmieniła się",
+          "ko": "이동 속도가 변경되면",
+          "ar": "تم تغيير سرعة الحركة"
+        },
+        "tokens": [
+          {
+            "name": "ptz_speed",
+            "type": "number",
+            "title": {
+              "en": "Movement speed",
+              "nl": "Bewegingssnelheid",
+              "de": "Bewegungsgeschwindigkeit",
+              "fr": "Vitesse de mouvement",
+              "it": "Velocità di movimento",
+              "sv": "Rörelsehastighet",
+              "no": "Bevegelseshastighet",
+              "es": "Velocidad de movimiento",
+              "da": "Bevægelseshastighed",
+              "ru": "Скорость движения",
+              "pl": "Prędkość ruchu",
+              "ko": "이동 속도",
+              "ar": "سرعة الحركة"
+            },
+            "example": 0.5
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "ptz_speed_set",
+        "title": {
+          "en": "Set the movement speed to",
+          "nl": "Stel de bewegingssnelheid in op",
+          "de": "Stelle die Bewegungsgeschwindigkeit auf",
+          "fr": "Définir la vitesse de mouvement sur",
+          "it": "Imposta la velocità di movimento su",
+          "sv": "Ställ in rörelsehastigheten på",
+          "no": "Sett bevegelseshastigheten til",
+          "es": "Ajustar la velocidad de movimiento a",
+          "da": "Indstil bevægelseshastigheden til",
+          "ru": "Установить скорость движения на",
+          "pl": "Ustaw prędkość ruchu na",
+          "ko": "이동 속도를 다음으로 설정",
+          "ar": "ضبط سرعة الحركة على"
+        },
+        "args": [
+          {
+            "name": "ptz_speed",
+            "type": "range",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "value": 0.5,
+            "label": "%",
+            "labelMultiplier": 100,
+            "labelDecimals": 0
+          }
+        ]
+      }
+    ]
+  }
+}

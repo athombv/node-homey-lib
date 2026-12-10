@@ -1,0 +1,133 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Zoom step",
+    "nl": "Zoomstap",
+    "de": "Zoomschritt",
+    "fr": "Pas de zoom",
+    "it": "Passo di zoom",
+    "sv": "Zoomsteg",
+    "no": "Zoomtrinn",
+    "es": "Paso de zoom",
+    "da": "Zoomtrin",
+    "ru": "Шаг зума",
+    "pl": "Krok zoomu",
+    "ko": "줌 조절량",
+    "ar": "خطوة التكبير"
+  },
+  "desc": {
+    "en": "Zooms the camera by this fraction of its zoom range, negative to zoom out.",
+    "nl": "Zoomt de camera met dit deel van het zoombereik, negatief om uit te zoomen.",
+    "de": "Zoomt die Kamera um diesen Anteil ihres Zoombereichs, negativ zum Herauszoomen.",
+    "fr": "Modifie le zoom de la caméra de cette fraction de sa plage de zoom, négatif pour un zoom arrière.",
+    "it": "Regola lo zoom della telecamera di questa frazione del suo intervallo di zoom, negativo per allontanare.",
+    "sv": "Zoomar kameran med denna andel av zoomomfånget, negativt för att zooma ut.",
+    "no": "Zoomer kameraet med denne andelen av zoomområdet, negativt for å zoome ut.",
+    "es": "Ajusta el zoom de la cámara en esta fracción de su rango de zoom, negativo para alejar.",
+    "da": "Zoomer kameraet med denne brøkdel af zoomområdet, negativ for at zoome ud.",
+    "ru": "Изменяет зум камеры на эту долю диапазона зума, отрицательное значение — отдаление.",
+    "pl": "Zmienia zoom kamery o tę część zakresu zoomu, wartość ujemna oddala.",
+    "ko": "카메라의 줌 범위를 지정한 비율만큼 조절해요. 음수는 축소를 의미해요.",
+    "ar": "يغيّر تكبير الكاميرا بهذا الجزء من نطاق التكبير، والقيمة السالبة للتصغير."
+  },
+  "min": -1,
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
+  "getable": false,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "zoom_step",
+        "title": {
+          "en": "Zoom the camera by",
+          "nl": "Zoom de camera met",
+          "de": "Ändere den Zoom der Kamera um",
+          "fr": "Modifier le zoom de la caméra de",
+          "it": "Regola lo zoom della telecamera di",
+          "sv": "Zooma kameran med",
+          "no": "Zoom kameraet med",
+          "es": "Ajustar el zoom de la cámara en",
+          "da": "Zoom kameraet med",
+          "ru": "Изменить зум камеры на",
+          "pl": "Zmień zoom kamery o",
+          "ko": "카메라를 다음만큼 줌",
+          "ar": "تغيير تكبير الكاميرا بمقدار"
+        },
+        "titleFormatted": {
+          "en": "Zoom the camera [[direction]] by [[amount]]",
+          "nl": "Zoom de camera [[amount]] [[direction]]",
+          "de": "Zoome mit der Kamera um [[amount]] [[direction]]",
+          "fr": "Faire un zoom [[direction]] de [[amount]]",
+          "it": "Fai uno zoom [[direction]] del [[amount]]",
+          "sv": "Zooma kameran [[direction]] med [[amount]]",
+          "no": "Zoom kameraet [[direction]] med [[amount]]",
+          "es": "[[direction]] el zoom de la cámara un [[amount]]",
+          "da": "Zoom kameraet [[direction]] med [[amount]]",
+          "ru": "[[direction]] изображение камеры на [[amount]]",
+          "pl": "[[direction]] obraz kamery o [[amount]]",
+          "ko": "카메라를 [[amount]]만큼 [[direction]]",
+          "ar": "[[direction]] صورة الكاميرا بمقدار [[amount]]"
+        },
+        "args": [
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "in",
+                "title": {
+                  "en": "In",
+                  "nl": "In",
+                  "de": "Hinein",
+                  "fr": "Avant",
+                  "it": "Avanti",
+                  "sv": "In",
+                  "no": "Inn",
+                  "es": "Acercar",
+                  "da": "Ind",
+                  "ru": "Приблизить",
+                  "pl": "Przybliż",
+                  "ko": "확대",
+                  "ar": "تكبير"
+                }
+              },
+              {
+                "id": "out",
+                "title": {
+                  "en": "Out",
+                  "nl": "Uit",
+                  "de": "Heraus",
+                  "fr": "Arrière",
+                  "it": "Indietro",
+                  "sv": "Ut",
+                  "no": "Ut",
+                  "es": "Alejar",
+                  "da": "Ud",
+                  "ru": "Отдалить",
+                  "pl": "Oddal",
+                  "ko": "축소",
+                  "ar": "تصغير"
+                }
+              }
+            ]
+          },
+          {
+            "name": "amount",
+            "type": "range",
+            "min": 0.01,
+            "max": 1,
+            "step": 0.01,
+            "value": 0.1,
+            "label": "%",
+            "labelMultiplier": 100,
+            "labelDecimals": 0
+          }
+        ]
+      }
+    ]
+  }
+}

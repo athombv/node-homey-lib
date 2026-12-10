@@ -1,0 +1,189 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Tilt",
+    "nl": "Kantelen",
+    "de": "Neigen",
+    "fr": "Inclinaison",
+    "it": "Inclinazione",
+    "sv": "Lutning",
+    "no": "Vipping",
+    "es": "Inclinación",
+    "da": "Vipning",
+    "ru": "Наклон",
+    "pl": "Pochylenie",
+    "ko": "틸트",
+    "ar": "إمالة"
+  },
+  "desc": {
+    "en": "Tilts the camera down (negative) or up (positive) at a fraction of the movement speed. 0 stops. Without a duration, the driver stops the move 3 seconds after the last value.",
+    "nl": "Kantelt de camera omlaag (negatief) of omhoog (positief) met een deel van de bewegingssnelheid. Bij 0 stopt de camera. Zonder duur stopt de driver de beweging 3 seconden na de laatste waarde.",
+    "de": "Neigt die Kamera nach unten (negativ) oder oben (positiv) mit einem Bruchteil der Bewegungsgeschwindigkeit. 0 stoppt. Ohne Dauer stoppt der Treiber die Bewegung 3 Sekunden nach dem letzten Wert.",
+    "fr": "Incline la caméra vers le bas (négatif) ou le haut (positif) à une fraction de la vitesse de mouvement. 0 arrête le mouvement. Sans durée, le pilote arrête le mouvement 3 secondes après la dernière valeur.",
+    "it": "Inclina la telecamera verso il basso (negativo) o verso l’alto (positivo) a una frazione della velocità di movimento. 0 ferma il movimento. Senza durata, il driver ferma il movimento 3 secondi dopo l’ultimo valore.",
+    "sv": "Lutar kameran nedåt (negativt) eller uppåt (positivt) med en andel av rörelsehastigheten. 0 stoppar. Utan varaktighet stoppar drivrutinen rörelsen 3 sekunder efter det senaste värdet.",
+    "no": "Vipper kameraet ned (negativt) eller opp (positivt) med en andel av bevegelseshastigheten. 0 stopper. Uten varighet stopper driveren bevegelsen 3 sekunder etter den siste verdien.",
+    "es": "Inclina la cámara hacia abajo (negativo) o hacia arriba (positivo) a una fracción de la velocidad de movimiento. 0 detiene el movimiento. Sin duración, el controlador detiene el movimiento 3 segundos después del último valor.",
+    "da": "Vipper kameraet nedad (negativ) eller opad (positiv) med en brøkdel af bevægelseshastigheden. 0 stopper. Uden varighed stopper driveren bevægelsen 3 sekunder efter den seneste værdi.",
+    "ru": "Наклоняет камеру вниз (отрицательное значение) или вверх (положительное) с долей скорости движения. 0 — остановка. Без длительности драйвер останавливает движение через 3 секунды после последнего значения.",
+    "pl": "Pochyla kamerę w dół (wartość ujemna) lub w górę (dodatnia) z ułamkiem prędkości ruchu. 0 zatrzymuje. Bez czasu trwania sterownik zatrzymuje ruch 3 sekundy po ostatniej wartości.",
+    "ko": "카메라를 이동 속도의 일정 비율로 아래(음수) 또는 위(양수)로 기울여요. 0이면 멈춰요. 지속 시간이 없으면 드라이버가 마지막 값 이후 3초 뒤에 움직임을 멈춰요.",
+    "ar": "يميل الكاميرا إلى الأسفل (سالب) أو الأعلى (موجب) بجزء من سرعة الحركة. 0 يوقفها. من دون مدة، يوقف برنامج التشغيل الحركة بعد 3 ثوانٍ من آخر قيمة."
+  },
+  "min": -1,
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
+  "getable": false,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "actions": [
+      {
+        "id": "tilt",
+        "highlight": true,
+        "title": {
+          "en": "Tilt the camera",
+          "nl": "Kantel de camera",
+          "de": "Neige die Kamera",
+          "fr": "Incliner la caméra",
+          "it": "Inclina la telecamera",
+          "sv": "Luta kameran",
+          "no": "Vipp kameraet",
+          "es": "Inclinar la cámara",
+          "da": "Vip kameraet",
+          "ru": "Наклонить камеру",
+          "pl": "Pochyl kamerę",
+          "ko": "카메라 틸트",
+          "ar": "إمالة الكاميرا"
+        },
+        "titleFormatted": {
+          "en": "Tilt the camera [[direction]] for [[duration]] [[unit]]",
+          "nl": "Kantel de camera [[direction]] gedurende [[duration]] [[unit]]",
+          "de": "Neige die Kamera [[direction]] für [[duration]] [[unit]]",
+          "fr": "Incliner la caméra vers le [[direction]] pendant [[duration]] [[unit]]",
+          "it": "Inclina la telecamera in [[direction]] per [[duration]] [[unit]]",
+          "sv": "Luta kameran [[direction]] i [[duration]] [[unit]]",
+          "no": "Vipp kameraet [[direction]] i [[duration]] [[unit]]",
+          "es": "Inclinar la cámara hacia [[direction]] durante [[duration]] [[unit]]",
+          "da": "Vip kameraet [[direction]] i [[duration]] [[unit]]",
+          "ru": "Наклонить камеру [[direction]] в течение [[duration]] [[unit]]",
+          "pl": "Pochyl kamerę [[direction]] przez [[duration]] [[unit]]",
+          "ko": "카메라를 [[direction]] 방향으로 [[duration]][[unit]] 동안 틸트",
+          "ar": "إمالة الكاميرا نحو [[direction]] لمدة [[duration]] [[unit]]"
+        },
+        "args": [
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "up",
+                "title": {
+                  "en": "Up",
+                  "nl": "Omhoog",
+                  "de": "Nach oben",
+                  "fr": "Haut",
+                  "it": "Su",
+                  "sv": "Upp",
+                  "no": "Opp",
+                  "es": "Arriba",
+                  "da": "Op",
+                  "ru": "Вверх",
+                  "pl": "W górę",
+                  "ko": "위",
+                  "ar": "أعلى"
+                }
+              },
+              {
+                "id": "down",
+                "title": {
+                  "en": "Down",
+                  "nl": "Omlaag",
+                  "de": "Nach unten",
+                  "fr": "Bas",
+                  "it": "Giù",
+                  "sv": "Ned",
+                  "no": "Ned",
+                  "es": "Abajo",
+                  "da": "Ned",
+                  "ru": "Вниз",
+                  "pl": "W dół",
+                  "ko": "아래",
+                  "ar": "أسفل"
+                }
+              }
+            ]
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "min": 0.1,
+            "step": 0.1
+          },
+          {
+            "name": "unit",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "seconds",
+                "title": {
+                  "en": "Seconds",
+                  "nl": "Seconden",
+                  "de": "Sekunden",
+                  "fr": "Secondes",
+                  "it": "Secondi",
+                  "sv": "Sekunder",
+                  "no": "Sekunder",
+                  "es": "Segundos",
+                  "da": "Sekunder",
+                  "ru": "Секунды",
+                  "pl": "Sekundy",
+                  "ko": "초",
+                  "ar": "ثانية/ثوانٍ"
+                }
+              },
+              {
+                "id": "minutes",
+                "title": {
+                  "en": "Minutes",
+                  "nl": "Minuten",
+                  "de": "Minuten",
+                  "fr": "Minutes",
+                  "it": "Minuti",
+                  "sv": "Minuter",
+                  "no": "Minutter",
+                  "es": "Minutos",
+                  "da": "Minutter",
+                  "ru": "Минуты",
+                  "pl": "Minuty",
+                  "ko": "분",
+                  "ar": "دقيقة/دقائق"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tilt_stop",
+        "title": {
+          "en": "Stop tilting",
+          "nl": "Stop met kantelen",
+          "de": "Neigen stoppen",
+          "fr": "Arrêter l’inclinaison",
+          "it": "Interrompi l’inclinazione",
+          "sv": "Stoppa lutningen",
+          "no": "Stopp vippingen",
+          "es": "Detener la inclinación",
+          "da": "Stop vipningen",
+          "ru": "Остановить наклон",
+          "pl": "Zatrzymaj pochylanie",
+          "ko": "틸트 멈추기",
+          "ar": "إيقاف الإمالة"
+        }
+      }
+    ]
+  }
+}
