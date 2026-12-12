@@ -40,7 +40,7 @@
   },
   "peerDependencies": {
     "@anthropic-ai/sdk": ">=0.91.0",
-    "openai": ">=4.0.0"
+    "openai": ">=4.87.0"
   },
   "peerDependenciesMeta": {
     "@anthropic-ai/sdk": {
