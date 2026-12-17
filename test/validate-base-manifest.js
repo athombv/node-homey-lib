@@ -555,12 +555,12 @@ describe('HomeyLib.App#validate() base manifest', function() {
   });
 
   it('`getAppAPIScopes` keeps its shape', function() {
-    assert.deepStrictEqual(HomeyLib.getAppAPIScopes()['homey.device.readonly'].title.nl, 'Apparaten bekijken');
+    assert.deepStrictEqual(HomeyLib.getAppAPIScopes()['homey.device.readonly'].title.nl, 'Apparaten en camera\'s bekijken');
   });
 
   it('`getAPIScopeTitle` uses the locale, then English, then the scope id', function() {
-    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.flow', 'nl'), 'Flows beheren');
-    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.flow', 'xx'), 'Manage Flows');
+    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.flow', 'nl'), 'Flows beheren en uitvoeren');
+    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.flow', 'xx'), 'Manage and Run Flows');
     assert.strictEqual(HomeyLib.getAPIScopeTitle('account.homeys.readonly', 'nl'), 'Je Homeys bekijken');
     assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.unknown', 'nl'), 'homey.unknown');
   });
