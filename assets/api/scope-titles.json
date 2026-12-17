@@ -60,19 +60,19 @@
     "ar": "عرض أجهزة Homey الخاصة بك"
   },
   "account.user.readonly": {
-    "en": "View Your Name and Email Address",
-    "nl": "Je naam en e-mailadres bekijken",
-    "de": "Eigenen Namen und E-Mail-Adresse anzeigen",
-    "fr": "Afficher votre nom et votre adresse e-mail",
-    "it": "Visualizza il tuo nome e indirizzo email",
-    "sv": "Visa ditt namn och din e-postadress",
-    "no": "Vis navnet og e-postadressen din",
-    "es": "Ver tu nombre y dirección de correo electrónico",
-    "da": "Se dit navn og din e-mailadresse",
-    "ru": "Просматривать ваше имя и адрес эл. почты",
-    "pl": "Wyświetlaj swoje imię i adres e-mail",
-    "ko": "내 이름 및 이메일 주소 보기",
-    "ar": "عرض اسمك وعنوان بريدك الإلكتروني"
+    "en": "View Your Account Details",
+    "nl": "Je accountgegevens bekijken",
+    "de": "Eigene Kontodaten anzeigen",
+    "fr": "Afficher les détails de votre compte",
+    "it": "Visualizza i dettagli del tuo account",
+    "sv": "Visa dina kontouppgifter",
+    "no": "Vis kontoopplysningene dine",
+    "es": "Ver los detalles de tu cuenta",
+    "da": "Se dine kontooplysninger",
+    "ru": "Просматривать данные вашей учётной записи",
+    "pl": "Wyświetlaj szczegóły swojego konta",
+    "ko": "내 계정 정보 보기",
+    "ar": "عرض تفاصيل حسابك"
   },
   "account.webhooks": {
     "en": "Manage Your Webhooks",
