@@ -5,6 +5,7 @@
 const assert = require('assert');
 const HomeyLib = require('..');
 const appSchema = require('../assets/app/schema.json');
+const scopeTitles = require('../assets/api/scope-titles.json');
 
 const {
   baseAppManifest,
@@ -537,6 +538,31 @@ describe('HomeyLib.App#validate() base manifest', function() {
       [...appSchema.properties.apiScopes.items.enum].sort(),
       Object.keys(HomeyLib.getAppAPIScopes()).sort(),
     );
+  });
+
+  it('every scope title has the same translations', function() {
+    const locales = Object.keys(scopeTitles['homey.alarm']);
+
+    for (const [scopeId, title] of Object.entries(scopeTitles)) {
+      assert.deepStrictEqual(Object.keys(title).sort(), [...locales].sort(), scopeId);
+    }
+  });
+
+  it('every scope an app can declare has a title', function() {
+    for (const scopeId of appSchema.properties.apiScopes.items.enum) {
+      assert.ok(scopeTitles[scopeId] != null, scopeId);
+    }
+  });
+
+  it('`getAppAPIScopes` keeps its shape', function() {
+    assert.deepStrictEqual(HomeyLib.getAppAPIScopes()['homey.device.readonly'].title.nl, 'Apparaten bekijken');
+  });
+
+  it('`getAPIScopeTitle` uses the locale, then English, then the scope id', function() {
+    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.flow', 'nl'), 'Flows beheren');
+    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.flow', 'xx'), 'Manage Flows');
+    assert.strictEqual(HomeyLib.getAPIScopeTitle('account.homeys.readonly', 'nl'), 'Je Homeys bekijken');
+    assert.strictEqual(HomeyLib.getAPIScopeTitle('homey.unknown', 'nl'), 'homey.unknown');
   });
 
   /*
