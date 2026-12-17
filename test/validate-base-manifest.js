@@ -532,6 +532,19 @@ describe('HomeyLib.App#validate() base manifest', function() {
     }
   });
 
+  it('`apiScopes` is required to publish an app with the `homey:manager:api` permission', async function() {
+    const app = mockApp({
+      ...baseAppManifest,
+      permissions: ['homey:manager:api'],
+    });
+
+    await assertValidates(app, {
+      debug: true,
+      publish: /apiScopes.*is required/i,
+      verified: /apiScopes.*is required/i,
+    });
+  });
+
   it('`apiScopes` schema enum matches the known API scopes', function() {
     assert.deepStrictEqual(
       [...appSchema.properties.apiScopes.items.enum].sort(),
