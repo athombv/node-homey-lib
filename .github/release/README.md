@@ -50,9 +50,10 @@ merge with a stable package version skips npm publication. Only a tagged
 3. Merge to `master` and publish the reviewed GitHub Release. **Release - Promote
    to Production** opens the production PR when master matches the stable tag.
    CI accepts only `master` as its source and verifies both trees again.
-4. Merging to `production` publishes the verified tarball. The nine dependent
+4. Merging to `production` publishes the verified tarball. The eight dependent
    repositories receive `update-homey-lib` only after npm latest resolves to
-   the newly uploaded version. Pages still uses its separate production workflow.
+   the new version and the tarball matches the upload. The mobile app uses its
+   own monthly Dependabot updates. Pages still uses its separate production workflow.
 
 ## Recovery
 
@@ -65,9 +66,15 @@ merge with a stable package version skips npm publication. Only a tagged
 
 ## Slack after publication
 
-New uploads send a compact deployment notice and request a Developer Platform
-dashboard refresh for `homey-lib@<version>`. These jobs run independently of
-the nine downstream updates. Dry runs and skipped uploads send nothing.
+After each new upload, the availability job waits up to ten minutes for the
+correct npm tag and verifies the downloaded tarball against the upload's SHA-512
+digest. Only then can the deployment notice, dashboard refresh, announcement and
+stable dependency updates run. Dry runs and skipped uploads send nothing.
+
+If npm processing takes longer, use **Re-run failed jobs** after checking the tag.
+This retries availability without publishing again. The delivery summary shows
+which jobs succeeded, failed or were skipped. The dashboard job links to its
+exact run in the private platform repository and waits for its result.
 
 - **Alpha** sends one availability link without a changelog to `#testing-homey-developer-platform`.
 - **Beta** updates the dashboard. For a selected beta, use **Release - Slack Notifications**

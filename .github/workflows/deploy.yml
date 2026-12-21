@@ -78,6 +78,7 @@ jobs:
       id-token: write
       contents: write
     outputs:
+      integrity: ${{ steps.package_status.outputs.integrity }}
       published_version: ${{ steps.upload.outcome == 'success' && steps.release.outputs.version || '' }}
     steps:
       - uses: actions/checkout@v7
@@ -211,6 +212,8 @@ jobs:
       DIST_TAG: ${{ needs.eligibility.outputs.dist_tag }}
       VERSION: ${{ needs.eligibility.outputs.version }}
     outputs:
+      integrity: ${{ steps.package_status.outputs.integrity }}
+      dist_tag: ${{ needs.eligibility.outputs.dist_tag }}
       published_version: ${{ steps.upload.outcome == 'success' && needs.eligibility.outputs.version || '' }}
     steps:
       - uses: actions/checkout@v7
@@ -247,29 +250,39 @@ jobs:
           PUBLISH_NEEDED: ${{ steps.package_status.outputs.publish }}
         run: node .github/release/release-summary.mjs
 
-  latest:
-    name: Wait for npm latest
-    needs: publish
-    if: github.ref == 'refs/heads/production' && needs.publish.outputs.published_version != ''
+  availability:
+    name: Verify the npm tag and download
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
     runs-on: ubuntu-latest
-    permissions: {}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      seconds: ${{ steps.verify.outputs.seconds }}
     steps:
-      - name: Confirm consumers can install the new version
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Confirm consumers can download the uploaded package
+        id: verify
         env:
-          VERSION: ${{ needs.publish.outputs.published_version }}
+          VERSION: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+          DIST_TAG: ${{ needs.publish.outputs.dist_tag || 'alpha' }}
+          PACKAGE_INTEGRITY: ${{ needs.alpha.outputs.integrity || needs.publish.outputs.integrity }}
         run: |
-          for _ in $(seq 1 30); do
-            if [ "$(npm view homey-lib dist-tags.latest --registry https://registry.npmjs.org)" = "$VERSION" ]; then
-              exit 0
-            fi
-            sleep 20
-          done
-          echo "::error::npm does not serve homey-lib@$VERSION as latest after 10 minutes"
-          exit 1
+          node .github/release/npm-availability.mjs
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
   dependents:
     name: Update ${{ matrix.repository }}
-    needs: latest
+    needs: availability
+    if: ${{ !cancelled() && needs.availability.result == 'success' && github.ref == 'refs/heads/production' }}
     runs-on: ubuntu-latest
     permissions: {}
     strategy:
@@ -277,7 +290,6 @@ jobs:
       matrix:
         repository:
           - node-homey
-          - homey-mobile-app
           - athom-cloud-apps-api
           - lambda-apps-onupload
           - athom-cloud-driver-reference
@@ -294,8 +306,8 @@ jobs:
 
   deployment:
     name: Report npm deployment
-    needs: [alpha, publish]
-    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    needs: availability
+    if: ${{ !cancelled() && needs.availability.result == 'success' }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -314,14 +326,14 @@ jobs:
           token: ${{ secrets.SLACK_HOMEY_GITHUB_APP }}
           payload: |
             channel: "${{ steps.destination.outputs.channel }}"
-            text: "✅ <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|homey-lib@${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}> published to npm"
+            text: "✅ <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|homey-lib@${{ needs.availability.outputs.version }}> published to npm"
             unfurl_links: false
             unfurl_media: false
 
   announcement:
     name: Announce npm release
-    needs: [alpha, publish]
-    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || (github.ref == 'refs/heads/production' && needs.publish.outputs.published_version != '')) }}
+    needs: availability
+    if: ${{ !cancelled() && needs.availability.result == 'success' && github.ref != 'refs/heads/testing' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -336,7 +348,7 @@ jobs:
       - name: Prepare Slack release notification
         env:
           CHANNEL: ${{ vars.SLACK_TESTING_HOMEY_DEVELOPER_PLATFORM_CHANNEL_ID }}
-          VERSION: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+          VERSION: ${{ needs.availability.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -359,11 +371,57 @@ jobs:
 
   dashboard:
     name: Refresh Developer Platform dashboard
-    needs: [alpha, publish]
-    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    needs: availability
+    if: ${{ !cancelled() && needs.availability.result == 'success' }}
     permissions: {}
     uses: ./.github/workflows/platform-refresh.yml
     with:
-      version: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+      version: ${{ needs.availability.outputs.version }}
     secrets:
       HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+
+  report:
+    name: Summarize release delivery
+    needs: [alpha, publish, availability, deployment, announcement, dashboard, dependents]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report publication and follow-up jobs
+        env:
+          VERSION: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+          AVAILABILITY: ${{ needs.availability.result }}
+          WAIT_SECONDS: ${{ needs.availability.outputs.seconds }}
+          DEPLOYMENT: ${{ needs.deployment.result }}
+          ANNOUNCEMENT: ${{ needs.announcement.result }}
+          DASHBOARD: ${{ needs.dashboard.result }}
+          DEPENDENTS: ${{ needs.dependents.result }}
+          ALPHA_RESULT: ${{ needs.alpha.result }}
+        run: |
+          if [[ "$AVAILABILITY" == success ]]; then
+            AVAILABILITY="verified after ${WAIT_SECONDS}s"
+          fi
+          if [[ "$GITHUB_REF_NAME" == testing ]]; then
+            ANNOUNCEMENT="manual for selected betas"
+          fi
+          if [[ "$GITHUB_REF_NAME" != production ]]; then
+            DEPENDENTS="stable only"
+          fi
+          {
+            echo "## Delivery of homey-lib@$VERSION"
+            echo
+            echo "| Step | Result |"
+            echo "| --- | --- |"
+            echo "| Package validation | passed |"
+            echo "| npm publication | accepted |"
+            if [[ "$ALPHA_RESULT" != skipped ]]; then
+              echo "| Alpha release and tag push | $ALPHA_RESULT |"
+            else
+              echo "| Promoted Git tag | verified |"
+            fi
+            echo "| npm tag and tarball integrity | $AVAILABILITY |"
+            echo "| Deployment notice | $DEPLOYMENT |"
+            echo "| Testing announcement | $ANNOUNCEMENT |"
+            echo "| Slack topic and dashboard | $DASHBOARD |"
+            echo "| Dependent repository dispatches | $DEPENDENTS |"
+          } >> "$GITHUB_STEP_SUMMARY"

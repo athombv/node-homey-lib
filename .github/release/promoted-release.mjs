@@ -68,6 +68,7 @@ if (import.meta.main) {
 
     if (!publish) console.log('Identical package already published. Leaving npm tags unchanged.');
     appendFileSync(process.env.GITHUB_OUTPUT, `publish=${publish}\n`);
+    if (publish) appendFileSync(process.env.GITHUB_OUTPUT, `integrity=${integrity}\n`);
   } else {
     throw new Error('Usage: node .github/release/promoted-release.mjs check|status');
   }
