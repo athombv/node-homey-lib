@@ -1,0 +1,42 @@
+name: Validate and pack Homey Lib
+description: Generate the schemas, types and browser bundle and verify the resulting tarball.
+outputs:
+  path:
+    description: Absolute path to the verified tarball
+    value: ${{ steps.pack.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - name: Generate schemas, declarations and webpack bundle
+      shell: bash
+      run: |
+        npm run schema:generate
+        # The Anthropic SDK references missing undici-types paths. Check the packed declarations separately.
+        npm run types:generate -- --skipLibCheck
+        npm run schema:copy
+        npm run pack
+    - name: Verify the packed library
+      id: pack
+      shell: bash
+      run: |
+        filename="$(npm pack --silent --ignore-scripts --pack-destination "$RUNNER_TEMP")"
+        tarball="$RUNNER_TEMP/$filename"
+        fixture="$(mktemp -d)"
+        tar -xzf "$tarball" -C "$fixture"
+        package="$fixture/package"
+
+        jq -e --arg version "$(node -p "require('./package.json').version")" \
+          '.name == "homey-lib" and .version == $version and .types == "types/index.d.ts"' "$package/package.json"
+        cmp assets/app/schema.d.ts "$package/types/assets/app/schema.d.ts"
+        cmp assets/capability/schema.d.ts "$package/types/assets/capability/schema.d.ts"
+        node_modules/.bin/tsc --noEmit --target es2020 --module commonjs "$package/types/index.d.ts"
+        NODE_PATH="$PWD/node_modules" node - "$package" <<'NODE'
+        const assert = require('node:assert/strict');
+        const root = process.argv[2];
+        const lib = require(root);
+        global.self = globalThis;
+        const bundle = require(root + '/webpack');
+        assert.equal(typeof lib.getDeviceClasses, 'function');
+        assert.deepEqual(bundle.getDeviceClasses(), lib.getDeviceClasses());
+        NODE
+        echo "path=$tarball" >> "$GITHUB_OUTPUT"
