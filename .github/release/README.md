@@ -69,3 +69,24 @@ For subsequent betas, promote the tagged commit normally.
   reused. A matching published tarball skips upload. Different contents fail closed.
 - Retry failed downstream jobs individually. An identical existing npm version
   skips publication and does not repeat downstream notifications.
+
+## Slack after publication
+
+New uploads send a compact deployment notice and request a Developer Platform
+dashboard refresh for `homey-lib@<version>`. These jobs run independently of
+the nine downstream updates. Dry runs and skipped uploads send nothing.
+
+- **Alpha** sends one availability link without a changelog to `#testing-homey-developer-platform`.
+- **Beta** updates the dashboard. For a selected beta, use **Release - Slack Notifications**
+  on develop with the explicit tag and notes describing what changed and what to test.
+- **Stable** posts the changelog from the published GitHub Release.
+
+`slack-preview` sends a real message to the development Slack test channel.
+While production and the legacy `v2.56.0` tag still point to the original commit,
+the default preview links to its source and labels the missing release notes.
+`slack-resend` sends to the testing channel after verifying npm and Git.
+Stable resends always require a published GitHub Release.
+For a local preview with no Slack traffic use
+`node .github/slack/release.mjs < .github/slack/fixtures/standard.json`.
+Retry a failed dashboard refresh with **Slack - Refresh Developer Platform dashboard**
+on develop. Neither recovery workflow republishes the package.
