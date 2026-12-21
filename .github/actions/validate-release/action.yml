@@ -1,0 +1,51 @@
+name: Validate and pack Homey Lib
+description: Generate the schemas, types and browser bundle and verify the resulting tarball.
+outputs:
+  path:
+    description: Absolute path to the verified tarball
+    value: ${{ steps.pack.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - name: Generate schemas, declarations and webpack bundle
+      shell: bash
+      run: |
+        npm run schema:generate
+        # The Anthropic SDK references missing undici-types paths. Check the packed declarations separately.
+        npm run types:generate -- --skipLibCheck
+        npm run schema:copy
+        npm run pack
+    - name: Verify the packed library
+      id: pack
+      shell: bash
+      run: |
+        filename="$(npm pack --silent --ignore-scripts --pack-destination "$RUNNER_TEMP")"
+        tarball="$RUNNER_TEMP/$filename"
+        checkout="$PWD"
+        version="$(node -p "require('./package.json').version")"
+
+        # Resolve dependencies and ambient types just as a clean consumer would.
+        unset NODE_PATH
+        fixture="$(mktemp -d)"
+        cd "$fixture"
+        echo '{"private":true}' > package.json
+        npm install --ignore-scripts --no-save --audit=false --fund=false "$tarball"
+        package=node_modules/homey-lib
+        jq -e --arg version "$version" \
+          '.name == "homey-lib" and .version == $version and .types == "types/index.d.ts"' "$package/package.json"
+        cmp "$checkout/assets/app/schema.d.ts" "$package/types/assets/app/schema.d.ts"
+        cmp "$checkout/assets/capability/schema.d.ts" "$package/types/assets/capability/schema.d.ts"
+
+        echo 'import type { AppManifest, CapabilityDefinition } from "homey-lib";' > consumer.ts
+        "$checkout/node_modules/.bin/tsc" --noEmit --strict --target es2020 --module commonjs consumer.ts
+        node <<'NODE'
+        const assert = require('node:assert/strict');
+        const lib = require('homey-lib');
+        global.self = globalThis;
+        const bundle = require('homey-lib/webpack');
+        const reactNative = require('homey-lib/react-native');
+        assert.equal(typeof lib.getDeviceClasses, 'function');
+        assert.deepEqual(bundle.getDeviceClasses(), lib.getDeviceClasses());
+        assert.deepEqual(reactNative.getDeviceClasses(), lib.getDeviceClasses());
+        NODE
+        echo "path=$tarball" >> "$GITHUB_OUTPUT"
