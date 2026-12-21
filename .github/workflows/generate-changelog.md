@@ -31,6 +31,7 @@ permissions:
   contents: read
 strict: true
 engine: copilot
+model-routing: false
 timeout-minutes: 20
 concurrency:
   group: changelog-${{ inputs.release-tag }}
@@ -82,9 +83,9 @@ jobs:
 
 safe-outputs:
   report-failure-as-issue: false
-  missing-tool:
+  report-missing-tool:
     create-issue: false
-  missing-data:
+  report-missing-data:
     create-issue: false
   report-incomplete:
     create-issue: false
