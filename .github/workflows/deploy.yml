@@ -289,3 +289,79 @@ jobs:
           GH_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
           REPOSITORY: ${{ matrix.repository }}
         run: gh api --method POST "repos/athombv/$REPOSITORY/dispatches" -f event_type=update-homey-lib
+
+  deployment:
+    name: Report npm deployment
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Normalize deployment channel
+        id: destination
+        env:
+          CHANNEL: ${{ vars.SLACK_DEVELOPMENT_NOTIFICATIONS_CHANNEL_ID }}
+        run: |
+          [[ "$CHANNEL" =~ ^[[:space:]]*([CG][A-Z0-9]+)[[:space:]]*$ ]] || exit 1
+          echo "channel=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+      - name: Send compact deployment notice
+        uses: slackapi/slack-github-action@v4.0.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_HOMEY_GITHUB_APP }}
+          payload: |
+            channel: "${{ steps.destination.outputs.channel }}"
+            text: "✅ <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|homey-lib@${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}> published to npm"
+            unfurl_links: false
+            unfurl_media: false
+
+  announcement:
+    name: Announce npm release
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || (github.ref == 'refs/heads/production' && needs.publish.outputs.published_version != '')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare Slack release notification
+        env:
+          CHANNEL: ${{ vars.SLACK_TESTING_HOMEY_DEVELOPER_PLATFORM_CHANNEL_ID }}
+          VERSION: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$CHANNEL" =~ ^[CG][A-Z0-9]+$ ]] || exit 1
+          if [[ "$VERSION" == *-alpha.* ]]; then
+            jq -n --arg tag "v$VERSION" '{tagName: $tag}' > "$RUNNER_TEMP/announcement.json"
+          else
+            gh release view "v$VERSION" --json author,body,tagName,url > "$RUNNER_TEMP/announcement.json"
+          fi
+          unset GH_TOKEN
+          node .github/slack/release.mjs < "$RUNNER_TEMP/announcement.json" |
+            jq -e --arg channel "$CHANNEL" '.channel = $channel' > "$RUNNER_TEMP/slack-release-notification.json"
+      - name: Send Slack release notification
+        uses: slackapi/slack-github-action@v4.0.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_HOMEY_GITHUB_APP }}
+          payload-file-path: ${{ runner.temp }}/slack-release-notification.json
+
+  dashboard:
+    name: Refresh Developer Platform dashboard
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    permissions: {}
+    uses: ./.github/workflows/platform-refresh.yml
+    with:
+      version: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+    secrets:
+      HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
