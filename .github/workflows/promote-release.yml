@@ -58,16 +58,17 @@ jobs:
           RELEASE_TAG="v$VERSION"
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
-          RELEASE_JSON="$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,publishedAt,url 2>/dev/null || true)"
+          RELEASE_JSON="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -c --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag)')"
 
           if [ -z "$RELEASE_JSON" ]; then
             skip_promotion "No GitHub Release exists for $RELEASE_TAG yet. Create and publish a stable release before promoting master."
           fi
 
-          IS_DRAFT="$(jq -r '.isDraft' <<< "$RELEASE_JSON")"
-          IS_PRERELEASE="$(jq -r '.isPrerelease' <<< "$RELEASE_JSON")"
-          PUBLISHED_AT="$(jq -r '.publishedAt // empty' <<< "$RELEASE_JSON")"
-          RELEASE_URL="$(jq -r '.url' <<< "$RELEASE_JSON")"
+          IS_DRAFT="$(jq -r '.draft' <<< "$RELEASE_JSON")"
+          IS_PRERELEASE="$(jq -r '.prerelease' <<< "$RELEASE_JSON")"
+          PUBLISHED_AT="$(jq -r '.published_at // empty' <<< "$RELEASE_JSON")"
+          RELEASE_URL="$(jq -r '.html_url' <<< "$RELEASE_JSON")"
 
           if [ "$IS_DRAFT" = "true" ]; then
             skip_promotion "GitHub Release $RELEASE_TAG is still a draft. Publish it as a stable release before promoting master."

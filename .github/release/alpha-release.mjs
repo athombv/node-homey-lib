@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import semver from 'semver';
 
 const selectionPath = '.github/release/alpha-version.json';
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta)\.(0|[1-9]\d*))?$/;
@@ -104,7 +105,7 @@ export async function readRegistry(name, fetchRegistry = fetch) {
     throw new Error(`Invalid registry response for ${name}. No versions found.`);
   }
 
-  return versions;
+  return registry;
 }
 
 export function packageIntegrity(tarballPath) {
@@ -112,15 +113,32 @@ export function packageIntegrity(tarballPath) {
   return `sha512-${createHash('sha512').update(tarball).digest('base64')}`;
 }
 
-export function shouldPublishPackage(integrity, version, versions) {
-  const published = versions[version];
+export function shouldPublishPackage({ integrity, version, registry, distTag }) {
+  const published = registry.versions[version];
 
-  if (published === undefined) return true;
-  if (!integrity || published?.dist?.integrity !== integrity) {
-    throw new Error(`${version} already exists with different or unverifiable package contents.`);
+  if (published !== undefined) {
+    if (!integrity || published?.dist?.integrity !== integrity) {
+      throw new Error(`${version} already exists with different or unverifiable package contents.`);
+    }
+
+    return false;
   }
 
-  return false;
+  const tags = registry['dist-tags'];
+  if (!semver.valid(tags?.latest)) throw new Error('Cannot verify npm latest.');
+
+  const expectedTag = parseVersion(version).channel ?? 'latest';
+  if (distTag !== expectedTag) throw new Error(`Expected npm tag ${expectedTag} for ${version}.`);
+  if (!semver.gt(version, tags.latest)) {
+    throw new Error(`${version} must advance npm latest (${tags.latest}).`);
+  }
+
+  const current = tags[distTag];
+  if (current !== undefined && !semver.gt(version, current)) {
+    throw new Error(`${version} must advance npm ${distTag} (${current}).`);
+  }
+
+  return true;
 }
 
 function restoreSelection(source, request) {
@@ -228,7 +246,7 @@ async function main() {
     if (Number(process.env.GITHUB_RUN_ATTEMPT ?? '1') > 1) {
       selection = restoreSelection(source, request);
     } else {
-      const versions = await readRegistry(name);
+      const { versions } = await readRegistry(name);
       const tags = git('tag', '--list', 'v*')
         .split('\n')
         .map((tag) => {
@@ -263,8 +281,8 @@ async function main() {
 
   if (command === 'status') {
     const integrity = packageIntegrity(process.env.PACKAGE_TARBALL);
-    const versions = await readRegistry(name);
-    const publish = shouldPublishPackage(integrity, version, versions);
+    const registry = await readRegistry(name);
+    const publish = shouldPublishPackage({ integrity, version, registry, distTag: 'alpha' });
 
     if (publish && alreadyPublished) {
       throw new Error(`${version} disappeared from npm after selection. Check the registry.`);
