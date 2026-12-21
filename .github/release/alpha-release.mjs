@@ -293,6 +293,7 @@ async function main() {
     }
 
     appendFileSync(process.env.GITHUB_OUTPUT, `publish=${publish}\n`);
+    if (publish) appendFileSync(process.env.GITHUB_OUTPUT, `integrity=${integrity}\n`);
     return;
   }
 

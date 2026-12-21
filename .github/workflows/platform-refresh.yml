@@ -19,6 +19,7 @@ jobs:
       github.repository == 'athombv/node-homey-lib' &&
       (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/production')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Request dashboard refresh
         env:
@@ -30,5 +31,17 @@ jobs:
           if [[ -n "$VERSION" ]]; then
             published="homey-lib@$VERSION"
           fi
-          gh api --method POST repos/athombv/homey-developer-platform/actions/workflows/dashboard.yml/dispatches \
-            -f ref=master -f "inputs[published]=$published"
+          repo=athombv/homey-developer-platform
+          run_id="$(gh api --method POST "repos/$repo/actions/workflows/dashboard.yml/dispatches" \
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            -f ref=master -f "inputs[published]=$published" --jq .workflow_run_id)"
+          [[ "$run_id" =~ ^[0-9]+$ ]] || exit 1
+          echo "[Dashboard run $run_id](https://github.com/$repo/actions/runs/$run_id)" >> "$GITHUB_STEP_SUMMARY"
+          while true; do
+            result="$(gh api "repos/$repo/actions/runs/$run_id" --jq '.conclusion // "pending"')"
+            case "$result" in
+              success) exit 0 ;;
+              pending) sleep 15 ;;
+              *) echo "::error::Dashboard run $run_id ended with $result"; exit 1 ;;
+            esac
+          done
