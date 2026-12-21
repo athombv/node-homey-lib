@@ -87,21 +87,28 @@ test('stable defaults to production, even when develop has moved', async (t) => 
   await assert.rejects(select(), /Production contents/);
 });
 
-test('tagged beta preview needs no GitHub Release and resend verifies npm', async (t) => {
-  const { tag, env, registry, publish, select } = fixture(t);
+test('beta previews show editable notes and resends require the published prerelease and current npm tag', async (t) => {
+  const { tag, env, registry, release, publish, select } = fixture(t);
   tag('2.0.0-beta.1');
   env.RELEASE_TAG = 'v2.0.0-beta.1';
-  const preview = await select();
-  assert.equal(preview.url, 'https://github.com/example/repo/tree/v2.0.0-beta.1');
-  assert.match(preview.body, /beta build/);
-  assert.equal(preview.author, undefined);
+  release.tagName = env.RELEASE_TAG;
+  release.isPrerelease = true;
+  release.isDraft = true;
+  release.body = '- Fixed missing translations.';
+  assert.equal((await select()).body, release.body);
 
   env.OPERATION = 'slack-resend';
-  await assert.rejects(select(), /what to test/);
-  env.BETA_NOTES = 'Try the new capability translations.';
   await assert.rejects(select(), /Cannot verify/);
   publish('beta', '2.0.0-beta.1');
-  assert.equal((await select()).body, env.BETA_NOTES);
+  await assert.rejects(select(), /published beta/);
+  release.isDraft = false;
+  release.isPrerelease = false;
+  await assert.rejects(select(), /published beta/);
+  release.isPrerelease = true;
+  release.body = '  ';
+  await assert.rejects(select(), /with notes/);
+  release.body = '- Fixed Dutch translations.';
+  assert.equal((await select()).body, release.body);
   publish('beta', '2.0.0-beta.2');
   await assert.rejects(select(), /current npm beta/);
   registry.name = 'other';

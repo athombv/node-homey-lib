@@ -29,6 +29,16 @@ export function promotedDistTag({ branch, version, cwd = process.cwd() }) {
   return testing ? 'beta' : 'latest';
 }
 
+export function announcePromotion(distTag, version, cwd = process.cwd()) {
+  if (distTag === 'latest') return true;
+  if (distTag !== 'beta' || !beta.test(version)) return false;
+
+  const flag = execFileSync('git', [
+    'for-each-ref', '--format=%(contents:trailers:key=Announce-Beta,valueonly)', `refs/tags/v${version}`,
+  ], { cwd, encoding: 'utf8' });
+  return flag.trim() === 'true';
+}
+
 export function assertCurrentPromotion(ref, commit, cwd = process.cwd()) {
   if (!['refs/heads/testing', 'refs/heads/production'].includes(ref)) {
     throw new Error('Expected the testing or production branch.');
@@ -51,7 +61,8 @@ if (import.meta.main) {
   if (command === 'check') {
     const distTag = promotedDistTag({ branch: process.env.GITHUB_REF_NAME, version });
     if (distTag) {
-      appendFileSync(process.env.GITHUB_OUTPUT, `dist_tag=${distTag}\nversion=${version}\n`);
+      const announce = announcePromotion(distTag, version);
+      appendFileSync(process.env.GITHUB_OUTPUT, `dist_tag=${distTag}\nversion=${version}\nannounce=${announce}\n`);
     } else {
       console.log('Skipping testing push without matching tagged beta contents.');
     }
