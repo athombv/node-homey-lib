@@ -1,0 +1,97 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Camera moving",
+    "nl": "Camera beweegt",
+    "de": "Kamera bewegt sich",
+    "fr": "Caméra en mouvement",
+    "it": "Telecamera in movimento",
+    "sv": "Kameran rör sig",
+    "no": "Kameraet beveger seg",
+    "es": "Cámara en movimiento",
+    "da": "Kameraet bevæger sig",
+    "ru": "Камера движется",
+    "pl": "Kamera w ruchu",
+    "ko": "카메라 움직임",
+    "ar": "الكاميرا تتحرك"
+  },
+  "desc": {
+    "en": "True while the camera pans, tilts or zooms, whatever the cause.",
+    "nl": "Waar zolang de camera zwenkt, kantelt of zoomt, ongeacht de oorzaak.",
+    "de": "Wahr, solange die Kamera schwenkt, neigt oder zoomt, unabhängig von der Ursache.",
+    "fr": "Vrai tant que la caméra pivote, s’incline ou zoome, quelle qu’en soit la cause.",
+    "it": "Vero mentre la telecamera ruota, si inclina o esegue lo zoom, per qualsiasi motivo.",
+    "sv": "Sant medan kameran panorerar, lutar eller zoomar, oavsett orsak.",
+    "no": "Sann mens kameraet panorerer, vipper eller zoomer, uansett årsak.",
+    "es": "Verdadero mientras la cámara gira, se inclina o hace zoom, sea cual sea la causa.",
+    "da": "Sand, mens kameraet panorerer, vipper eller zoomer, uanset årsag.",
+    "ru": "Истина, пока камера поворачивается, наклоняется или меняет зум, независимо от причины.",
+    "pl": "Prawda, gdy kamera się obraca, pochyla lub zmienia zoom, niezależnie od przyczyny.",
+    "ko": "원인과 관계없이 카메라가 팬, 틸트, 줌하는 동안 참이에요.",
+    "ar": "صحيح أثناء تحرّك الكاميرا أفقيًا أو إمالتها أو تكبيرها، أيًا كان السبب."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "ptz_moving_true",
+        "title": {
+          "en": "Started moving",
+          "nl": "Begon te bewegen",
+          "de": "Hat begonnen, sich zu bewegen",
+          "fr": "A commencé à bouger",
+          "it": "Ha iniziato a muoversi",
+          "sv": "Började röra sig",
+          "no": "Begynte å bevege seg",
+          "es": "Ha empezado a moverse",
+          "da": "Begyndte at bevæge sig",
+          "ru": "Движение началось",
+          "pl": "Ruch się rozpoczął",
+          "ko": "움직이기 시작하면",
+          "ar": "بدأ التحرك"
+        }
+      },
+      {
+        "id": "ptz_moving_false",
+        "title": {
+          "en": "Stopped moving",
+          "nl": "Stopte met bewegen",
+          "de": "Hat aufgehört, sich zu bewegen",
+          "fr": "A cessé de bouger",
+          "it": "Ha smesso di muoversi",
+          "sv": "Slutade röra sig",
+          "no": "Sluttet å bevege seg",
+          "es": "Ha dejado de moverse",
+          "da": "Holdt op med at bevæge sig",
+          "ru": "Движение остановилось",
+          "pl": "Ruch się zakończył",
+          "ko": "움직임이 멈추면",
+          "ar": "توقف التحرك"
+        }
+      }
+    ],
+    "conditions": [
+      {
+        "id": "ptz_moving",
+        "title": {
+          "en": "!{{Is|Is not}} moving",
+          "nl": "!{{Beweegt|Beweegt niet}}",
+          "de": "!{{Bewegt sich|Bewegt sich nicht}}",
+          "fr": "!{{Est|N’est pas}} en mouvement",
+          "it": "!{{È|Non è}} in movimento",
+          "sv": "!{{Rör sig|Rör sig inte}}",
+          "no": "!{{Beveger seg|Beveger seg ikke}}",
+          "es": "!{{Está|No está}} en movimiento",
+          "da": "!{{Bevæger sig|Bevæger sig ikke}}",
+          "ru": "!{{В движении|Не в движении}}",
+          "pl": "!{{Jest|Nie jest}} w ruchu",
+          "ko": "!{{움직이고 있으면|움직이지 않으면}}",
+          "ar": "!{{يتحرك|لا يتحرك}}"
+        }
+      }
+    ]
+  }
+}

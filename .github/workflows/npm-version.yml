@@ -1,0 +1,176 @@
+name: Prepare beta or stable version
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      target_version:
+        type: string
+      dry_run:
+        type: boolean
+        default: true
+    secrets:
+      HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  version:
+    name: Prepare ${{ inputs.channel }} on develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require develop
+        run: test "$GITHUB_REF" = refs/heads/develop
+      - name: Checkout selected branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ inputs.dry_run && github.token || secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+          persist-credentials: ${{ !inputs.dry_run }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --audit=false
+      - name: Determine target version
+        id: version
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION_ACTION: ${{ inputs.version }}
+          TARGET_VERSION: ${{ inputs.target_version }}
+        run: node .github/release/release-version.mjs "$CHANNEL" "$VERSION_ACTION" "$TARGET_VERSION"
+
+      - name: Validate stable release state
+        if: inputs.channel == 'stable'
+        env:
+          GH_TOKEN: ${{ inputs.dry_run && github.token || secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+          CURRENT_VERSION: ${{ steps.version.outputs.baseline }}
+          CURRENT_TAG: v${{ steps.version.outputs.baseline }}
+        run: |
+          set -euo pipefail
+
+          # The last pre-migration tag predates GitHub Releases. Only that exact commit is exempt.
+          if [ "$CURRENT_TAG" != v2.56.0 ] || [ "$(git rev-parse "$CURRENT_TAG^{commit}")" != ec21a238ec4921dba13a34142bf13215865400c0 ]; then
+            gh release view "$CURRENT_TAG" --json isDraft,isPrerelease,publishedAt,tagName |
+              jq -e --arg tag "$CURRENT_TAG" '.tagName == $tag and .isDraft == false and .isPrerelease == false and (.publishedAt | length > 0)'
+          fi
+
+          DRAFT_TAGS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft) | .tag_name')"
+
+          if [ -n "$DRAFT_TAGS" ]; then
+            echo "::error::Publish the existing draft release before creating another stable version."
+            echo "$DRAFT_TAGS"
+            exit 1
+          fi
+
+          OPEN_PROMOTION_PRS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=master&per_page=100" \
+            --jq '.[] | select(.head.ref == "develop" or (.head.ref | startswith("release/v"))) | .html_url')"
+
+          if [ -n "$OPEN_PROMOTION_PRS" ]; then
+            echo "::error::Finish the existing promotion to master before creating another stable version."
+            echo "$OPEN_PROMOTION_PRS"
+            exit 1
+          fi
+
+          OPEN_PRODUCTION_PRS="$(gh pr list --state open --base production --head master --json number --jq 'length')"
+
+          if [ "$OPEN_PRODUCTION_PRS" -ne 0 ]; then
+            echo "::error::Merge or close the existing master to production pull request before creating another stable version."
+            exit 1
+          fi
+
+          if ! git diff --quiet "$CURRENT_TAG^{tree}" "origin/production^{tree}"; then
+            echo "::error::Production contents do not match the released $CURRENT_TAG contents."
+            exit 1
+          fi
+
+          PACKAGE_NAME="$(node -p "require('./package.json').name")"
+          LATEST_NPM_VERSION="$(npm view "$PACKAGE_NAME" dist-tags.latest --registry https://registry.npmjs.org 2>/dev/null || true)"
+
+          if [ "$LATEST_NPM_VERSION" != "$CURRENT_VERSION" ]; then
+            echo "::error::npm latest is $LATEST_NPM_VERSION; publish $PACKAGE_NAME@$CURRENT_VERSION before creating another stable version."
+            exit 1
+          fi
+
+      - name: Prepare version for validation
+        env:
+          NEXT_VERSION: ${{ steps.version.outputs.next }}
+        run: npm version "$NEXT_VERSION" --no-git-tag-version --ignore-scripts --allow-same-version
+      - name: Validate release
+        id: package
+        uses: ./.github/actions/validate-release
+      - name: Validate publication
+        env:
+          PACKAGE_TARBALL: ${{ steps.package.outputs.path }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+          NEXT_VERSION: ${{ steps.version.outputs.next }}
+        run: |
+          node --input-type=module -e 'import { verifyMetadata } from "./.github/release/alpha-release.mjs"; verifyMetadata(process.env.NEXT_VERSION)'
+          npm publish "$PACKAGE_TARBALL" --dry-run --tag "$DIST_TAG" --registry https://registry.npmjs.org
+
+      - name: Create and push version
+        if: ${{ !inputs.dry_run }}
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          git config --local user.email "sysadmin+githubactions@athom.com"
+          git config --local user.name "Homey Github Actions Bot"
+
+          git commit --only --allow-empty -m "chore(release): $RELEASE_TAG" -- package.json package-lock.json
+          git tag --annotate "$RELEASE_TAG" --message "chore(release): $RELEASE_TAG"
+
+          if [ "$CHANNEL" = stable ]; then
+            # The empty lease requires a new promotion branch, even for a fast-forward.
+            git push --atomic --force-with-lease="refs/heads/release/$RELEASE_TAG:" origin \
+              HEAD:refs/heads/develop "refs/tags/$RELEASE_TAG" "HEAD:refs/heads/release/$RELEASE_TAG"
+          else
+            git push --atomic origin HEAD:refs/heads/develop "refs/tags/$RELEASE_TAG"
+          fi
+
+      - name: Create stable draft release
+        if: ${{ !inputs.dry_run && inputs.channel == 'stable' }}
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          BASELINE_TAG: v${{ steps.version.outputs.baseline }}
+        run: |
+          RELEASE_URL="$(gh release create "$RELEASE_TAG" --draft --generate-notes \
+            --notes-start-tag "$BASELINE_TAG" --title "$RELEASE_TAG" --verify-tag)"
+          echo "url=$RELEASE_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Open master promotion pull request
+        id: promotion
+        if: ${{ !inputs.dry_run && inputs.channel == 'stable' }}
+        env:
+          GH_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_URL: ${{ steps.release.outputs.url }}
+        run: |
+          set -euo pipefail
+
+          PR_URL="$(gh pr create \
+            --base master \
+            --head "release/$RELEASE_TAG" \
+            --title "Release $RELEASE_TAG" \
+            --body "Promotes the exact contents of $RELEASE_TAG to master. Review and publish the draft GitHub Release before promoting master to production: $RELEASE_URL")"
+          echo "url=$PR_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Summarize version
+        env:
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_URL: ${{ steps.release.outputs.url }}
+          PROMOTION_URL: ${{ steps.promotion.outputs.url }}
+        run: node .github/release/release-summary.mjs

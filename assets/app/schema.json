@@ -1,748 +1,1904 @@
 {
-	"title": "App",
-	"type": "object",
-	"definitions": {
-		"i18nObject": {
-			"oneOf": [
-				{
-					"type": "string",
-					"minLength": 1
-				},
-				{
-					"type": "object",
-					"required": [ "en" ],
-					"patternProperties": {
-						"^.*$": {
-							"type": "string"
-						}
-					},
-					"additionalProperties": false
-				}
-			]
-		},
-		"i18nArray": {
-			"type": "object",
-			"patternProperties": {
-				"^.*$": {
-					"type": "array",
-					"items": {
-						"type": "string"
-					}
-				}
-			},
-			"additionalProperties": false
-		},
-		"author": {
-			"required": [ "name" ],
-			"properties": {
-				"name": {
-					"type": "string"
-				},
-				"email": {
-					"type": "string"
-				},
-				"website": {
-					"type": "string"
-				}
-			}		
-		},
-		"images": {
-			"required": [ "large", "small" ],
-			"additionalProperties": false,
-			"properties": {
-				"large": {
-					"type": "string"
-				},
-				"small": {
-					"type": "string"
-				}
-			}
-		},
-		"flowCard": {
-			"type": "object",
-			"required": [ "id", "title" ],
-			"properties": {
-				"id": {
-					"type": "string"
-				},
-				"title": {
-					"$ref": "#/definitions/i18nObject"
-				},
-				"droptoken": {
-					"oneOf": [
-						{
-							"type": "string",
-							"enum": [ "boolean", "number", "string", "image" ]
-						},
-						{
-							"type": "array",
-							"items": {
-								"type": "string",
-								"enum": [ "boolean", "number", "string", "image" ]
-							}
-						}
-					]
-				},
-				"tokens": {
-					"type": "array",
-					"items": {
-						"type": "object",
-						"required": [ "name", "title" ],
-						"properties": {
-							"name": {
-								"type": "string"
-							},
-							"type": {
-								"type": "string",
-								"enum": [ "boolean", "number", "string", "image" ],
-								"default": "string"
-							},
-							"title": {
-								"$ref": "#/definitions/i18nObject"
-							},
-							"example": {
-								"oneOf": [
-									{
-										"$ref": "#/definitions/i18nObject"
-									},
-									{
-										"type": "number"
-									},
-									{
-										"type": "boolean"
-									}
-								]
-							}
-						}
-					}
-				},
-				"args": {
-					"type": "array",
-					"items": {
-						"oneOf": [
-							{
-								"type": "object",
-								"required": [ "name", "type" ],
-								"properties": {
-									"name": {
-										"type": "string"
-									},
-									"type": {
-										"type": "string",
-										"enum": [ "text", "autocomplete", "device", "date", "time", "color" ]
-									},
-									"placeholder": {
-										"$ref": "#/definitions/i18nObject"
-									},
-									"filter": {
-										"oneOf": [
-											{
-												"type": "string"										
-											},
-											{
-												"type": "object"
-											}
-										]
-									}
-								}
-							},
-							{
-								"type": "object",
-								"required": [ "name", "type" ],
-								"properties": {
-									"name": {
-										"type": "string"
-									},
-									"type": {
-										"type": "string",
-										"enum": [ "number", "range" ]
-									},	
-									"min": {
-										"type": "number"
-									},
-									"max": {
-										"type": "number"
-									},
-									"step": {
-										"type": "number",
-										"minimum": 0
-									},	
-									"label": {
-										"$ref": "#/definitions/i18nObject"
-									},
-									"labelMultiplier": {
-										"type": "number"
-									},
-									"labelDecimals": {
-										"type": "number",
-										"mimimum": 0,
-										"maximum": 10
-									}					
-								}
-							},
-							{
-								"type": "object",
-								"required": [ "name", "type", "values" ],
-								"properties": {
-									"name": {
-										"type": "string"
-									},
-									"type": {
-										"type": "string",
-										"enum": [ "dropdown" ]
-									},
-									"values": {
-										"type": "array",
-										"items": {
-											"type": "object",
-											"properties": {
-												"id": {
-													"type": "string"
-												},
-												"label": {
-													"$ref": "#/definitions/i18nObject"
-												}
-											}
-										}
-									}
-								}
-							}
-						]
-					}
-				}
-			}
-		},
-		"driverSettings": {
-			"type": "array",
-			"items": {
-				"oneOf": [
-					{
-						"type": "object",
-						"required": [ "id", "type", "label" ],
-						"properties": {
-							"type": {
-								"type": "string",
-								"enum": [ "text", "password", "textarea", "label" ]
-							},
-							"id": {
-								"type": "string"
-							},
-							"label": {
-								"$ref": "#/definitions/i18nObject"
-							},
-							"hint": {
-								"$ref": "#/definitions/i18nObject"							
-							},
-							"value": {
-								"type": "string"
-							},
-							"pattern": {
-								"type": "string"
-							}
-						}
-					},
-					{
-						"type": "object",
-						"required": [ "id", "type", "label" ],
-						"properties": {
-							"type": {
-								"type": "string",
-								"enum": [ "number", "slider" ]
-							},
-							"id": {
-								"type": "string"
-							},
-							"label": {
-								"$ref": "#/definitions/i18nObject"
-							},
-							"hint": {
-								"$ref": "#/definitions/i18nObject"							
-							},
-							"value": {
-								"type": "number"
-							},
-							"attr": {
-								"type": "object",
-								"properties": {
-									"min": {
-										"type": "number"
-									},
-									"max": {
-										"type": "number"
-									},
-									"step": {
-										"type": "number",
-										"minimum": 0
-									}
-								}
-							}
-						}
-					},
-					{
-						"type": "object",
-						"required": [ "id", "type", "label", "values" ],
-						"properties": {
-							"type": {
-								"type": "string",
-								"enum": [ "radio", "dropdown" ]
-							},
-							"id": {
-								"type": "string"
-							},
-							"label": {
-								"$ref": "#/definitions/i18nObject"
-							},
-							"hint": {
-								"$ref": "#/definitions/i18nObject"							
-							},
-							"value": {
-								"type": "string"
-							},
-							"values": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"required": [ "id", "label" ],
-									"properties": {
-										"id": {
-											"type": "string"
-										},
-										"label": {
-											"$ref": "#/definitions/i18nObject"
-										}
-									}
-								}
-							}
-						}
-					},
-					{
-						"type": "object",
-						"required": [ "id", "type", "label" ],
-						"properties": {
-							"type": {
-								"type": "string",
-								"enum": [ "checkbox" ]
-							},
-							"id": {
-								"type": "string"
-							},
-							"label": {
-								"$ref": "#/definitions/i18nObject"
-							},
-							"hint": {
-								"$ref": "#/definitions/i18nObject"							
-							},
-							"value": {
-								"type": "boolean"
-							}
-						}
-					},
-					{
-						"type": "object",
-						"required": [ "type", "label", "children" ],
-						"properties": {
-							"type": {
-								"type": "string",
-								"enum": [ "group" ]
-							},
-							"label": {
-								"$ref": "#/definitions/i18nObject"
-							},
-							"children": {
-								"$ref": "#/definitions/driverSettings"
-							}
-						}					
-					}				
-				]
-			}
-		}
-	},
-	"required": [
-		"id",
-		"name",
-		"version",
-		"compatibility"
-	],
-	"requiredPublish": [
-		"category",
-		"images"
-	],
-	"properties": {
-		"id": {
-			"type": "string"
-		},
-		"name": {
-			"$ref": "#/definitions/i18nObject"
-		},
-		"description": {
-			"$ref": "#/definitions/i18nObject"			
-		},
-		"author": {
-			"$ref": "#/definitions/author"
-		},
-		"images": {
-			"$ref": "#/definitions/images"
-		},
-		"version": {
-			"type": "string"
-		},
-		"compatibility": {
-			"type": "string"
-		},
-		"sdk": {
-			"type": "number",
-			"default": 1,
-			"minimum": 1,
-			"maximum": 2
-		},
-		"tags": {
-			"$ref": "#/definitions/i18nArray"
-		},
-		"permissions": {
-			"type": "array",
-			"items": {
-				"type": "string"
-			}
-		},
-		"bugs": {
-			"type": "object",
-			"properties": {
-				"url": {
-					"type": "string"
-				}
-			}
-		},
-		"athomForumDiscussionId": {
-			"type": "number"
-		},
-		"category": {
-			"oneOf": [
-				{
-					"type": "string"
-				},
-				{
-					"type": "array",
-					"items": {
-						"type": "string"
-					}
-				}
-			]		
-		},
-		"contributors": {
-			"type": "object",
-			"patternProperties": {
-				"^(developers|contributors)$": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/author"
-					}
-				}
-			},
-			"additionalProperties": false
-		},
-		"contributing": {
-			"type": "object",
-			"properties": {
-				"donate": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"paypal": {
-							"type": "object",
-							"additionalProperties": false,
-							"patternProperties": {
-								"^(username|email)$": {
-									"type": "string"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"screensavers": {
-			"type": "array",
-			"items": {
-				"type": "object",
-				"properties": {
-					"name": {
-						"type": "string"
-					},
-					"title": {
-						"$ref": "#/definitions/i18nObject"								
-					}
-				}
-			}
-		},
-		"capabilities": {
-			"type": "object",
-			"patternProperties": {
-				"^.*$": {
-					"type": "object"
-				}
-			},
-			"additionalProperties": false
-		},
-		"drivers": {
-			"type": "array",
-			"items": {
-				"type": "object",
-				"required": [
-					"id",
-					"name",
-					"class",
-					"capabilities"
-				],				
-				"requiredPublish": [
-					"images"
-				],
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"$ref": "#/definitions/i18nObject"	
-					},
-					"class": {
-						"type": "string"
-					},
-					"capabilities": {
-						"type": "array",
-						"items": {
-							"type": "string"
-						}
-					},
-					"capabilitiesOptions": {
-						"type": "object"
-					},
-					"images": {
-						"$ref": "#/definitions/images"
-					},
-					"pair": {
-						"type": "array",
-						"items": {
-							"type": "object",
-							"required": [ "id" ],
-							"properties": {
-								"id": {
-									"type": "string"
-								},
-								"template": {
-									"type": "string"
-								},
-								"options": {
-									"type": "object"
-								},
-								"navigation": {
-									"type": "object",
-									"properties": {
-										"prev": {
-											"type": "string"
-										},
-										"next": {
-											"type": "string"
-										}
-									}
-								}
-							}
-						}
-					},
-					"mobile": {
-						"type": "object",
-						"properties": {
-							"components": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"required": [ "id" ],
-									"properties": {
-										"id": {
-											"type": "string",
-											"enum": [
-												"icon",
-												"toggle",
-												"slider",
-												"battery",
-												"sensor",
-												"ternary",
-												"picker",
-												"color",
-												"thermostat",
-												"button"
-											]
-										},
-										"capabilities": {
-											"type": "array",
-											"items": {
-												"type": "string"
-											}
-										},
-										"options": {
-											"type": "object"
-										}
-									}
-								}
-							}
-						}
-					},
-					"settings": {
-						"$ref": "#/definitions/driverSettings"
-					},
-					"gtin": {
-						"oneOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "array",
-								"items": {
-									"type": "string"
-								}
-							}
-						]
-					},
-					"zwave": {
-						"type": "object"
-					},
-					"zigbee": {
-						"type": "object"
-					}
-				}
-			}
-		},
-		"flow": {
-			"type": "object",
-			"properties": {
-				"triggers": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/flowCard"						
-					}
-				},
-				"conditions": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/flowCard"						
-					}
-				},
-				"actions": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/flowCard"						
-					}
-				}
-			}
-		},
-		"media": {
-			"type": "array",
-			"items": {
-				"type": "string",
-				"enum": [
-					"play",
-					"search",
-					"getPlaylist",
-					"getPlaylists"
-				]
-			}
-		},
-		"signals": {
-			"type": "object",
-			"patternProperties": {
-				"^(433|868|ir)$": {
-					"type": "object"
-				}
-			},
-			"additionalProperties": false
-		},
-		"speech": {
-			"oneOf": [
-				{
-					"required": [ "en" ],
-					"additionalProperties": false,
-					"patternProperties": {
-						"^.*$": {
-							"type": "object",
-							"properties": {
-								"element": {
-									"type": "object",
-									"additionalProperties": false,
-									"patternProperties": {
-										"^.*$": {
-											"type": "object",
-											"required": [ "type", "value" ],
-											"properties": {
-												"type": {
-													"type": "string",
-													"enum": [ "string", "regex", "device", "pos" ]
-												},
-												"value": {
-													"oneOf": [
-														{
-															"type": "string"
-														},
-														{
-															"type": "object"
-														}
-													]
-												}
-											}
-										}
-									}
-								},
-								"group": {
-									"type": "object",
-									"additionalProperties": false,
-									"patternProperties": {
-										"^.*$": {
-											"type": "object",
-											"required": [],
-											"properties": {
-												"set": {
-													"type": "string"
-												},
-												"ordered": {
-													"type": "boolean"
-												},
-												"allowDisconnect": {
-													"type": "boolean"
-												},
-												"capturingGroup": {
-													"type": "boolean"
-												}
-											}
-										}
-									}									
-								}
-							}
-						}
-					}
-				},
-				{
-					"type": "array",
-					"_comment": "Apps SDK v1 speech (deprecated)",
-					"items": {
-						"type": "object",
-						"required": [ "id" ],
-						"properties": {
-							"id": {
-								"type": "string"
-							},
-							"importance": {
-								"type": "number",
-								"minimum": 0,
-								"maximum": 1
-							},
-							"triggers": {
-								"$ref": "#/definitions/i18nArray"
-							}
-						}
-					}
-				}
-			]
-		},
-		"speechExamples": {
-			"$ref": "#/definitions/i18nArray"			
-		}
-		
-	}	
+  "title": "App",
+  "type": "object",
+  "definitions": {
+    "i18nObject": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": ["en"],
+          "patternProperties": {
+            "^.*$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "i18nArray": {
+      "type": "object",
+      "patternProperties": {
+        "^.*$": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "integrity": {
+      "type": "string",
+      "pattern": "^(blake2b512|blake2s256|sha256|sha384|sha512|sha512-256|sha3-256|sha3-384|sha3-512):[0-9a-fA-F]+$"
+    },
+    "zigbee-firmware-update-device": {
+      "type": "object",
+      "required": ["manufacturerName", "productId"],
+      "additionalProperties": false,
+      "properties": {
+        "manufacturerName": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "productId": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "zigbee-firmware-update-file": {
+      "type": "object",
+      "required": ["fileVersion", "size", "imageType", "manufacturerCode", "name", "integrity"],
+      "additionalProperties": false,
+      "properties": {
+        "fileVersion": {
+          "type": "number"
+        },
+        "imageType": {
+          "type": "number"
+        },
+        "manufacturerCode": {
+          "type": "number"
+        },
+        "minFileVersion": {
+          "type": "number"
+        },
+        "maxFileVersion": {
+          "type": "number"
+        },
+        "minHardwareVersion": {
+          "type": "number"
+        },
+        "maxHardwareVersion": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "integrity": {
+          "$ref": "#/definitions/integrity"
+        }
+      }
+    },
+    "zigbee-firmware-update": {
+      "type": "object",
+      "required": ["changelog", "device", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "changelog": {
+          "$ref": "#/definitions/i18nObject"
+        },
+        "device": {
+          "$ref": "#/definitions/zigbee-firmware-update-device"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/zigbee-firmware-update-file"
+          }
+        }
+      }
+    },
+    "zigbee-firmware-updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["updates"],
+      "properties": {
+        "wakeInstruction": {
+          "$ref": "#/definitions/i18nObject"
+        },
+        "queryNextImageTimeout": {
+          "type": "number"
+        },
+        "minImageBlockPeriod": {
+          "type": "number"
+        },
+        "maxImageBlockSize": {
+          "type": "number"
+        },
+        "imageBlockRequestTimeout": {
+          "type": "number"
+        },
+        "upgradeEndRequestTimeout": {
+          "type": "number"
+        },
+        "upgradeEndDelay": {
+          "type": "number"
+        },
+        "postUpgradeAnnounceTimeout": {
+          "type": "number"
+        },
+        "updates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/zigbee-firmware-update"
+          }
+        }
+      }
+    },
+    "zwave-firmware-update-device": {
+      "type": "object",
+      "required": ["manufacturerId", "productTypeId", "productId"],
+      "additionalProperties": false,
+      "properties": {
+        "manufacturerId": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "productId": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "productTypeId": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "hardwareVersion": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "zwave-firmware-update-file": {
+      "type": "object",
+      "required": ["targetId", "name", "size", "integrity"],
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "integrity": {
+          "$ref": "#/definitions/integrity"
+        }
+      }
+    },
+    "zwave-firmware-update": {
+      "type": "object",
+      "required": ["version", "changelog", "device", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "changelog": {
+          "$ref": "#/definitions/i18nObject"
+        },
+        "applicableTo": {
+          "type": "string"
+        },
+        "device": {
+          "$ref": "#/definitions/zwave-firmware-update-device"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/zwave-firmware-update-file"
+          }
+        }
+      }
+    },
+    "zwave-firmware-updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["updates"],
+      "properties": {
+        "wakeInstruction": {
+          "$ref": "#/definitions/i18nObject"
+        },
+        "reportTimeout": {
+          "type": "number"
+        },
+        "minWaitTime": {
+          "type": "number"
+        },
+        "verifyPostUpdateWithNop": {
+          "type": "boolean",
+          "enum": [false]
+        },
+        "nopRetryInterval": {
+          "type": "number"
+        },
+        "nopMaxRetries": {
+          "type": "number"
+        },
+        "updates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/zwave-firmware-update"
+          }
+        }
+      }
+    },
+    "author": {
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        }
+      }
+    },
+    "images": {
+      "required": ["large", "small"],
+      "additionalProperties": false,
+      "properties": {
+        "large": {
+          "type": "string"
+        },
+        "small": {
+          "type": "string"
+        },
+        "xlarge": {
+          "type": "string"
+        }
+      }
+    },
+    "flowCard": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/definitions/i18nObject"
+        },
+        "titleFormatted": {
+          "$ref": "#/definitions/i18nObject"
+        },
+        "deprecated": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "highlight": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "advanced": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "platforms": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["cloud", "local"]
+          }
+        },
+        "droptoken": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": ["boolean", "number", "string", "image"]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["boolean", "number", "string", "image"]
+              }
+            }
+          ]
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "title"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["boolean", "number", "string", "image"],
+                "default": "string"
+              },
+              "title": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "example": {
+                "oneOf": [
+                  {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": ["name", "type", "filter"],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["device"]
+                  },
+                  "filter": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["name", "type"],
+                "properties": {
+                  "title": {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "autocomplete",
+                      "device",
+                      "date",
+                      "time",
+                      "color",
+                      "checkbox",
+                      "code"
+                    ]
+                  },
+                  "placeholder": {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  "filter": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "variable",
+                      "flow_or_advanced_flow",
+                      "user"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["name", "type"],
+                "properties": {
+                  "title": {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["number", "range"]
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "label": {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  "labelMultiplier": {
+                    "type": "number"
+                  },
+                  "labelDecimals": {
+                    "type": "number",
+                    "mimimum": 0,
+                    "maximum": 10
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["name", "type", "values"],
+                "properties": {
+                  "title": {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["dropdown"]
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["id"],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "$ref": "#/definitions/i18nObject"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["name", "type", "values", "conjunction"],
+                "properties": {
+                  "title": {
+                    "$ref": "#/definitions/i18nObject"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["multiselect"]
+                  },
+                  "conjunction": {
+                    "type": "string",
+                    "enum": ["and", "or"]
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "title"],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "$ref": "#/definitions/i18nObject"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "appSettings": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["id", "type", "title"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["text", "password", "textarea", "label"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "type", "title"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["number", "slider"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "number"
+              },
+              "units": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "type", "title", "values"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["radio", "dropdown"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "title"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "$ref": "#/definitions/i18nObject"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "type", "title"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["checkbox"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "title", "children"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["group"]
+              },
+              "title": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "children": {
+                "$ref": "#/definitions/appSettings"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "driverSettings": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["id", "type", "label"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["text", "password", "textarea", "label"]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "label": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "highlight": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "zwave": {
+                "$ref": "#/definitions/zwaveSetting"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "type", "label"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["number", "slider"]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "label": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "number"
+              },
+              "units": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "attr": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "minimum": 0
+              },
+              "highlight": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "zwave": {
+                "$ref": "#/definitions/zwaveSetting"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "type", "label", "values"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["radio", "dropdown"]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "label": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "label"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "$ref": "#/definitions/i18nObject"
+                    }
+                  }
+                }
+              },
+              "highlight": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "zwave": {
+                "$ref": "#/definitions/zwaveSetting"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "type", "label"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["checkbox"]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "label": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "hint": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "value": {
+                "type": "boolean"
+              },
+              "highlight": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "zwave": {
+                "$ref": "#/definitions/zwaveSetting"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "label", "children"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["group"]
+              },
+              "label": {
+                "$ref": "#/definitions/i18nObject"
+              },
+              "children": {
+                "$ref": "#/definitions/driverSettings"
+              },
+              "highlight": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "zwave": {
+                "$ref": "#/definitions/zwaveSetting"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "matterDevice": {
+      "type": "object",
+      "required": ["vendorId", "productId"],
+      "properties": {
+        "vendorId": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 65520
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 65520
+              }
+            }
+          ]
+        },
+        "productId": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            }
+          ]
+        },
+        "deviceVendorId": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 65520
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 65520
+              }
+            }
+          ]
+        },
+        "deviceProductName": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              }
+            }
+          ]
+        },
+        "learnmode": {
+          "type": "object",
+          "required": ["instruction"],
+          "properties": {
+            "image": {
+              "type": "string"
+            },
+            "instruction": {
+              "$ref": "#/definitions/i18nObject"
+            }
+          }
+        }
+      }
+    },
+    "zigbeeDevice": {
+      "type": "object",
+      "required": ["manufacturerName", "productId", "endpoints"],
+      "properties": {
+        "manufacturerName": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "productId": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "endpoints": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "clusters": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "bindings": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "learnmode": {
+          "type": "object",
+          "required": ["instruction"],
+          "properties": {
+            "image": {
+              "type": "string"
+            },
+            "instruction": {
+              "$ref": "#/definitions/i18nObject"
+            }
+          }
+        }
+      }
+    },
+    "zwaveDevice": {
+      "type": "object",
+      "required": ["manufacturerId", "productTypeId", "productId"],
+      "properties": {
+        "manufacturerId": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "productTypeId": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "productId": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "learnmode": {
+          "type": "object",
+          "required": ["instruction"],
+          "properties": {
+            "image": {
+              "type": "string"
+            },
+            "instruction": {
+              "$ref": "#/definitions/i18nObject"
+            }
+          }
+        },
+        "associationGroups": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "associationGroupsMultiChannel": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "associationGroupsOptions": {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "$ref": "#/definitions/i18nObject"
+            }
+          }
+        },
+        "wakeUpInterval": {
+          "type": "number"
+        },
+        "defaultConfiguration": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "size", "value"],
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "size": {
+                "type": "number",
+                "enum": [1, 2, 4]
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "multiChannelNodes": {
+                "type": "object",
+                "items": {
+                  "type": "object",
+                  "required": ["class", "capabilities", "name"],
+                  "properties": {
+                    "class": {
+                      "type": "string"
+                    },
+                    "capabilities": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "$ref": "#/definitions/i18nObject"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "zwaveSetting": {
+      "type": "object",
+      "required": ["index", "size"],
+      "properties": {
+        "index": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number",
+          "enum": [1, 2, 4]
+        },
+        "signed": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "required": ["id", "name", "version", "compatibility", "author"],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "$ref": "#/definitions/i18nObject"
+    },
+    "description": {
+      "$ref": "#/definitions/i18nObject"
+    },
+    "author": {
+      "$ref": "#/definitions/author"
+    },
+    "images": {
+      "$ref": "#/definitions/images"
+    },
+    "version": {
+      "type": "string"
+    },
+    "compatibility": {
+      "type": "string"
+    },
+    "sdk": {
+      "type": "number",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 3
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["cloud", "local"]
+      }
+    },
+    "platformLocalRequiredFeatures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["nfc", "speaker", "ledring", "matter", "camera-streaming"]
+      }
+    },
+    "platformLocalOptionalFeatures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["nfc", "speaker", "ledring", "matter", "camera-streaming"]
+      }
+    },
+    "runtime": {
+      "type": "string",
+      "enum": ["nodejs", "python"]
+    },
+    "pythonVersion": {
+      "type": "string"
+    },
+    "pythonPackages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "$ref": "#/definitions/i18nArray"
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "bugs": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "support": {
+      "type": "string",
+      "pattern": "^(https://|mailto:)"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "athomForumDiscussionId": {
+      "type": "number"
+    },
+    "homeyCommunityTopicId": {
+      "type": "number"
+    },
+    "category": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "contributors": {
+      "type": "object",
+      "patternProperties": {
+        "^(developers|translators)$": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/author"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "contributing": {
+      "type": "object",
+      "properties": {
+        "donate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "githubSponsors": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "username": {
+                  "type": "string"
+                }
+              }
+            },
+            "bunq": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "username": {
+                  "type": "string"
+                }
+              }
+            },
+            "patreon": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "username": {
+                  "type": "string"
+                }
+              }
+            },
+            "paypal": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "username": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "fundraiserCharityId": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "screensavers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/definitions/i18nObject"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "patternProperties": {
+        "^.*$": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "class", "capabilities"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/definitions/i18nObject"
+          },
+          "class": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilitiesOptions": {
+            "type": "object"
+          },
+          "images": {
+            "$ref": "#/definitions/images"
+          },
+          "deprecated": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "discovery": {
+            "type": "string"
+          },
+          "energy": {
+            "type": "object",
+            "properties": {
+              "approximation": {
+                "oneOf": [
+                  {
+                    "required": ["usageOn", "usageOff"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "usageOn": {
+                        "type": "number"
+                      },
+                      "usageOff": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "required": ["usageConstant"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "usageConstant": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                ]
+              },
+              "cumulative": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "cumulativeImportedCapability": {
+                "type": "string"
+              },
+              "cumulativeExportedCapability": {
+                "type": "string"
+              },
+              "electricCar": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "evCharger": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "excludedByDefault": {
+                "type": "boolean"
+              },
+              "homeBattery": {
+                "type": "boolean",
+                "enum": [true]
+              },
+              "meterPowerImportedCapability": {
+                "type": "string"
+              },
+              "meterPowerExportedCapability": {
+                "type": "string"
+              },
+              "batteries": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "pair": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "template": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "object"
+                },
+                "navigation": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "settings": {
+            "$ref": "#/definitions/driverSettings"
+          },
+          "firmwareUpdates": {
+            "oneOf": [
+              {
+                "$ref": "#/definitions/zigbee-firmware-updates"
+              },
+              {
+                "$ref": "#/definitions/zwave-firmware-updates"
+              }
+            ]
+          },
+          "gtin": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "matter": {
+            "$ref": "#/definitions/matterDevice"
+          },
+          "zwave": {
+            "$ref": "#/definitions/zwaveDevice"
+          },
+          "zigbee": {
+            "$ref": "#/definitions/zigbeeDevice"
+          },
+          "rf433": {
+            "type": "object",
+            "properties": {
+              "satelliteMode": {
+                "type": "boolean"
+              }
+            }
+          },
+          "infrared": {
+            "type": "object",
+            "properties": {
+              "satelliteMode": {
+                "type": "boolean"
+              }
+            }
+          },
+          "platforms": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["cloud", "local"]
+            }
+          },
+          "connectivity": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "lan",
+                "cloud",
+                "ble",
+                "zwave",
+                "zigbee",
+                "infrared",
+                "rf433",
+                "rf868",
+                "matter"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "properties": {
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/flowCard"
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/flowCard"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/flowCard"
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "object",
+      "patternProperties": {
+        "^(433|868|ir)$": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "brandColor": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 7,
+      "pattern": "^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$"
+    },
+    "discovery": {
+      "type": "object",
+      "patternProperties": {
+        "^.*$": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["mdns-sd", "ssdp", "mac"]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["field", "match"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "match": {
+                      "type": "object",
+                      "required": ["type", "value"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["string", "regex"]
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "mdns-sd": {
+              "type": "object",
+              "required": ["name", "protocol"],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "protocol": {
+                  "type": "string",
+                  "enum": ["tcp", "udp"]
+                }
+              }
+            },
+            "ssdp": {
+              "type": "object",
+              "required": ["search"],
+              "additionalProperties": false,
+              "properties": {
+                "search": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "mac": {
+              "type": "object",
+              "required": ["manufacturer"],
+              "additionalProperties": false,
+              "properties": {
+                "manufacturer": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "widgets": {
+      "type": "object",
+      "patternProperties": {
+        "^.*$": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/definitions/i18nObject"
+            },
+            "height": {
+              "type": ["number", "string"]
+            },
+            "transparent": {
+              "type": "boolean"
+            },
+            "settings": {
+              "type": "array"
+            },
+            "devices": {
+              "type": "object",
+              "properties": {
+                "type": { "type": "string", "enum": ["global", "app"] },
+                "singular": { "type": "boolean" },
+                "filter": {
+                  "type": "object",
+                  "properties": {
+                    "class": { "type": "string" },
+                    "capabilities": { "type": "string" }
+                  }
+                }
+              },
+              "required": ["type", "singular"]
+            },
+            "api": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "enum": ["GET", "POST", "PUT", "DELETE"]
+                    },
+                    "path": { "type": "string" }
+                  },
+                  "required": ["method", "path"]
+                }
+              }
+            },
+            "id": { "type": "string" },
+            "deprecated": { "type": "boolean" }
+          },
+          "required": ["name", "id"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "$ref": "#/definitions/appSettings"
+    },
+    "apiScopes": {
+      "type": ["array", "null"],
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "homey.alarm",
+          "homey.system.readonly",
+          "homey.updates.readonly",
+          "homey.geolocation.readonly",
+          "homey.zone.readonly",
+          "homey.device.readonly",
+          "homey.device.control",
+          "homey.flow.readonly",
+          "homey.user.readonly",
+          "homey.user.self",
+          "homey.app.readonly",
+          "homey.app.control",
+          "homey.presence.readonly",
+          "homey.insights.readonly",
+          "homey.energy.readonly",
+          "homey.mood.readonly",
+          "homey.logic.readonly"
+        ]
+      }
+    }
+  }
 }

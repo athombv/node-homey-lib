@@ -1,0 +1,8 @@
+{
+  "tagName": "v4.6.2",
+  "url": "https://github.com/athombv/node-homey-lib/releases/tag/v4.6.2",
+  "author": {
+    "login": "homey-bot"
+  },
+  "body": "## What's Changed\r\n* Add capability translations\r\n\r\n**Full Changelog**: https://github.com/athombv/node-homey-lib/compare/v4.6.1...v4.6.2"
+}

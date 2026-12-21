@@ -1,2 +1,5 @@
+.idea
 node_modules
-.old
+/webpack/
+/.idea/workspace.xml
+types

@@ -1,0 +1,34 @@
+name: Slack - Refresh Developer Platform dashboard
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN:
+        required: true
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'athombv/node-homey-lib' &&
+      (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/production')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request dashboard refresh
+        env:
+          GH_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          published=""
+          if [[ -n "$VERSION" ]]; then
+            published="homey-lib@$VERSION"
+          fi
+          gh api --method POST repos/athombv/homey-developer-platform/actions/workflows/dashboard.yml/dispatches \
+            -f ref=master -f "inputs[published]=$published"
