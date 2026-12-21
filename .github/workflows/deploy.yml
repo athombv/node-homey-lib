@@ -230,7 +230,9 @@ jobs:
         env:
           PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
         run: |
-          git diff --exit-code HEAD
+          # Package validation regenerates these two declarations and checks the packed types.
+          git diff --exit-code HEAD -- . \
+            ':(exclude)assets/app/schema.d.ts' ':(exclude)assets/capability/schema.d.ts'
           node .github/release/promoted-release.mjs status
 
       - name: Publish package

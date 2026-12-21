@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { promotedDistTag } from '../promoted-release.mjs';
+import { assertCurrentPromotion, promotedDistTag } from '../promoted-release.mjs';
 
 function createRepository(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'homey-promotion-'));
@@ -14,7 +14,7 @@ function createRepository(t) {
   });
 
   function git(...args) {
-    execFileSync('git', args, { cwd, stdio: 'pipe' });
+    return execFileSync('git', args, { cwd, stdio: 'pipe', encoding: 'utf8' }).trim();
   }
 
   git('init', '-b', 'develop');
@@ -72,4 +72,23 @@ test('production requires a matching stable release tag', (t) => {
   assert.throws(() => {
     promotedDistTag(selection);
   }, /do not match/);
+});
+
+test('retrying a superseded promotion cannot publish the old commit', (t) => {
+  const { cwd, git } = createRepository(t);
+  git('remote', 'add', 'origin', cwd);
+  git('commit', '--allow-empty', '-m', 'Initial promotion');
+  const first = git('rev-parse', 'HEAD');
+
+  for (const branch of ['testing', 'production']) {
+    const ref = `refs/heads/${branch}`;
+    git('branch', branch, first);
+    assertCurrentPromotion(ref, first, cwd);
+
+    git('commit', '--allow-empty', '-m', 'Superseding promotion');
+    git('branch', '-f', branch, 'HEAD');
+    assert.throws(() => {
+      assertCurrentPromotion(ref, first, cwd);
+    }, /has moved/);
+  }
 });

@@ -1,6 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { packageIntegrity, readRegistry, shouldPublishPackage } from './alpha-release.mjs';
 
 const beta = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.(0|[1-9]\d*)$/;
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -30,6 +29,21 @@ export function promotedDistTag({ branch, version, cwd = process.cwd() }) {
   return testing ? 'beta' : 'latest';
 }
 
+export function assertCurrentPromotion(ref, commit, cwd = process.cwd()) {
+  if (!['refs/heads/testing', 'refs/heads/production'].includes(ref)) {
+    throw new Error('Expected the testing or production branch.');
+  }
+
+  const remote = execFileSync('git', ['ls-remote', '--exit-code', 'origin', ref], {
+    cwd,
+    encoding: 'utf8',
+  });
+
+  if (remote.trim() !== `${commit}\t${ref}`) {
+    throw new Error(`${ref} has moved since this run started. Refusing to publish an older commit.`);
+  }
+}
+
 if (import.meta.main) {
   const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
   const command = process.argv[2];
@@ -42,9 +56,16 @@ if (import.meta.main) {
       console.log('Skipping testing push without matching tagged beta contents.');
     }
   } else if (command === 'status') {
+    // The eligibility job runs before npm ci. Only load semver-dependent helpers for the upload.
+    const { packageIntegrity, readRegistry, shouldPublishPackage } = await import('./alpha-release.mjs');
     const registry = await readRegistry(name);
     const integrity = packageIntegrity(process.env.PACKAGE_TARBALL);
-    const publish = shouldPublishPackage(integrity, version, registry);
+    const publish = shouldPublishPackage({ integrity, version, registry, distTag: process.env.DIST_TAG });
+
+    if (publish) {
+      assertCurrentPromotion(process.env.GITHUB_REF, process.env.GITHUB_SHA);
+    }
+
     if (!publish) console.log('Identical package already published. Leaving npm tags unchanged.');
     appendFileSync(process.env.GITHUB_OUTPUT, `publish=${publish}\n`);
   } else {
