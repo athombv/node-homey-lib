@@ -1,13 +1,7 @@
 name: Deploy
 
-# About this workflow:
-# It is triggered on push events to branches production and testing. Then it performs a checkout of the current repo
-# and sets up a node environment (v12). Following, it will run `npm ci` to build the package. Next, it will look at your
-# commit message, if it includes '#patch', '#minor', or '#major' it will bump the package version accordingly.
-# Finally, the `npm publish` command will be run, when on branch testing it will run `npm publish --tag beta` to publish
-# it under the beta flag on npm. Note: if no '#patch', '#minor', or '#major' flag is present in the latest commit
-# AND the package version is not bumped manually the publish step will fail because we can not publish to an existing
-# version.
+# A production push can request #patch, #minor or #major in the commit message.
+# Otherwise the checked-in version must already be ready for publication.
 
 # GitHub repo configuration:
 # 1. Go to Manage access and add 'Github Actions' team with role: admin.
@@ -16,8 +10,6 @@ name: Deploy
 
 # Note: make sure to commit package-lock.json, this is needed for `npm ci`.
 
-# Defines the trigger for this action, in general you want it to run when pushing to production | testing. For more
-# information see: https://help.github.com/en/actions/automating-your-workflow-with-github-actions/events-that-trigger-workflows#about-workflow-events)
 on:
   workflow_dispatch:
   push:
@@ -42,7 +34,7 @@ jobs:
 
       # Checks out the current repository.
       - name: Checkout git repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
           # The token below is only necessary if you want to push the version bump to a protected branch
           token: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
@@ -59,50 +51,41 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      # Run `npm ci && npm run build` to re-create your local environment (make sure to commit your - package-lock.json!).
-      - name: Build
-        run: |
-          npm ci
-          npm run build --if-present
-          
-      - name: Commit and push webpack build artefact
-        run: |
-          git add webpack/index.js || echo "Webpack build artefact did not change"
-          git commit -m "build: update webpack artefact" || echo "No changes to commit"
-          git push
-      
+      - run: npm ci --ignore-scripts --audit=false
+
+      # Keep the version commit and tag local until the final package passes validation.
       - name: Version bump patch
+        id: patch
         if: "contains(github.event.head_commit.message, '#patch') && !contains(github.event.head_commit.message, '#minor') && !contains(github.event.head_commit.message, '#major')"
-        run: |
-          npm version patch
-          git config pull.rebase false
-          git pull
-          git push --follow-tags
-          
+        run: npm version patch
+
       - name: Version bump minor
+        id: minor
         if: "contains(github.event.head_commit.message, '#minor') && !contains(github.event.head_commit.message, '#major')"
-        run: |
-          npm version minor
-          git config pull.rebase false
-          git pull
-          git push --follow-tags
-          
+        run: npm version minor
+
       - name: Version bump major
+        id: major
         if: "contains(github.event.head_commit.message, '#major')"
-        run: |
-          npm version major
-          git config pull.rebase false
-          git pull
-          git push --follow-tags
-     
-      # Publish when this action is running on branch production
-      - name: Publish
+        run: npm version major
+
+      - name: Build and verify the npm package
+        id: package
+        uses: ./.github/actions/validate-release
+
+      - name: Push the validated version and tag
+        if: steps.patch.outcome == 'success' || steps.minor.outcome == 'success' || steps.major.outcome == 'success'
+        run: git push --atomic --follow-tags
+
+      - name: Publish the verified tarball
         id: publish
+        env:
+          TARBALL: ${{ steps.package.outputs.path }}
         run: |
-          npm publish
+          npm publish "$TARBALL"
           VERSION="$(node -p "require('./package.json').version")"
-          echo package_version=${VERSION} >> $GITHUB_ENV
-          echo package_version=${VERSION} >> $GITHUB_OUTPUT
+          echo "package_version=$VERSION" >> "$GITHUB_ENV"
+          echo "package_version=$VERSION" >> "$GITHUB_OUTPUT"
 
   trigger-repository-dispatch-event:
     needs: deploy_to_npm
@@ -114,7 +97,7 @@ jobs:
       # previous version shortly after publishing. Wait until npm serves the new version.
       - name: Wait until npm serves the published version
         run: |
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if [ "$(npm view homey-lib version)" = "${{ needs.deploy_to_npm.outputs.package_version }}" ]; then
               exit 0
             fi
