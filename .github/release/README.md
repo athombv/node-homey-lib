@@ -33,31 +33,24 @@ before approving any promotion. Keep generated locales and other changes out of
 release merges. If the contents change, stop and investigate. The publishing workflow
 compares the entire tree again on testing and production.
 
-### First beta
+### Beta promotion
 
-The legacy testing branch was last used for 2.0.8. Review its unique history
-(`git log vX.Y.Z-beta.N..origin/testing`) before promotion. If its tip is still
-`5023c6b543ae8bfef869fe489703973919c9415c` and the old changes can be retired,
-start a separate promotion branch at the new beta tag. Merge the reviewed testing
-history into that branch with `git merge --no-ff -s ours origin/testing`.
-This retains the history while deliberately taking all files from the beta tag.
-Verify `git diff --exit-code vX.Y.Z-beta.N HEAD` and check that testing has not
-moved before merging the promotion into testing. Never force-push testing.
-For subsequent betas, promote the tagged commit normally.
+Promote the exact tagged commit into `testing` with a merge commit. A maintenance
+merge with a stable package version skips npm publication. Only a tagged
+`X.Y.Z-beta.N` with matching contents can publish to npm beta.
 
-### First stable release
+### Stable promotion
 
-1. Review the draft notes and the release branch PR. Resolve the first merge
-   with master on the release branch. Keep `webpack/index.js` deleted.
-2. Check `git diff --exit-code vX.Y.Z HEAD` and merge to master. Publish the
-   reviewed GitHub Release. **Release - Promote to Production** opens the
-   production PR only when master matches the published stable tag.
-3. For the first conflict with production, merge production into master on a
-   clean checkout. Keep the webpack deletion and take `package.json` and
-   `package-lock.json` from the exact release tag. Stop on any unexpected
-   change. Check `git diff --cached --exit-code vX.Y.Z` before committing,
-   then verify the resulting promotion tree against that tag again.
-4. Merging to production publishes the verified tarball. The nine dependent
+1. Review the draft notes and the PR from `release/vX.Y.Z` to `master`. Keep the
+   release branch at the tagged commit, even if develop moves on.
+2. On Node 24, **CI - Test** compares both the PR source and GitHub's proposed
+   merge with the tag. This also applies to direct develop-to-master promotions.
+   If a check fails, investigate the difference before proceeding. Never move a
+   published tag to resolve a conflict.
+3. Merge to `master` and publish the reviewed GitHub Release. **Release - Promote
+   to Production** opens the production PR when master matches the stable tag.
+   CI accepts only `master` as its source and verifies both trees again.
+4. Merging to `production` publishes the verified tarball. The nine dependent
    repositories receive `update-homey-lib` only after npm latest resolves to
    the newly uploaded version. Pages still uses its separate production workflow.
 
