@@ -46,7 +46,7 @@ runs:
         cmp "$PAGES_PATH/webpack/index.js" "$package/webpack/index.js"
         cmp "$PAGES_PATH/webpack/index.js.LICENSE.txt" "$package/webpack/index.js.LICENSE.txt"
 
-        echo 'import type { AppManifest, CapabilityDefinition } from "homey-lib";' > consumer.ts
+        cp "$GITHUB_ACTION_PATH/consumer.ts" consumer.ts
         "$checkout/node_modules/.bin/tsc" --noEmit --strict --target es2020 --module commonjs consumer.ts
         node "$GITHUB_ACTION_PATH/verify-bundle.js" "$PAGES_PATH/webpack/index.js"
         echo "path=$tarball" >> "$GITHUB_OUTPUT"
