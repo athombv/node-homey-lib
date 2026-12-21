@@ -26,6 +26,10 @@ let next;
 if (dryRun) {
   tagDetails = `\`${tag}\` (target only)`;
   outcome = 'Dry run passed. Git and npm are unchanged. Publishing authentication was not tested.';
+  if (distTag === 'latest') {
+    outcome += '\n\n**Draft releases unverified.** GitHub can hide drafts from the read-only preview token. Check for drafts before releasing.';
+  }
+
   next = `Check the source commit. To keep this number, select \`exact\` and enter \`${version}\` when ready to release.`;
 } else if (preparing) {
   outcome = 'Version committed and tagged. npm publication awaits promotion.';
