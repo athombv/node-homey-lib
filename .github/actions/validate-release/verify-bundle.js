@@ -18,6 +18,18 @@ function compareDefinitions(label, actual, expected) {
   }
 }
 
+function verifyScopeTitles(name, entry, scopeTitles) {
+  for (const [id, translations] of Object.entries(scopeTitles)) {
+    assert.equal(entry.getAPIScopeTitle(id), translations.en, `${name} getAPIScopeTitle ${id} (default)`);
+    assert.equal(entry.Scope.getTitle(id), translations.en, `${name} Scope.getTitle ${id} (default)`);
+
+    for (const [locale, title] of Object.entries(translations)) {
+      assert.equal(entry.getAPIScopeTitle(id, locale), title, `${name} getAPIScopeTitle ${id} (${locale})`);
+      assert.equal(entry.Scope.getTitle(id, locale), title, `${name} Scope.getTitle ${id} (${locale})`);
+    }
+  }
+}
+
 // Resolve every entry from the clean consumer installation, outside the checkout.
 const requireFromConsumer = createRequire(path.resolve('package.json'));
 const lib = requireFromConsumer('homey-lib');
@@ -34,7 +46,11 @@ const entries = {
   pages: browser.self.HomeyLib,
 };
 
-const scopes = lib.getAppAPIScopes();
+// The title catalog also covers scopes that apps cannot declare.
+const scopeTitles = requireFromConsumer('homey-lib/assets/api/scope-titles.json');
+const appScopes = lib.getAppAPIScopes();
+
+verifyScopeTitles('node', lib, scopeTitles);
 
 for (const [name, entry] of Object.entries(entries)) {
   assert.ok(entry, `Missing ${name} entry point`);
@@ -50,12 +66,6 @@ for (const [name, entry] of Object.entries(entries)) {
 
   compareDefinitions(`${name} device classes`, entry.getDeviceClasses(), lib.getDeviceClasses());
   compareDefinitions(`${name} capabilities`, entry.getCapabilities(), lib.getCapabilities());
-  compareDefinitions(`${name} API scopes`, entry.getAppAPIScopes(), scopes);
-
-  for (const id of Object.keys(scopes)) {
-    const title = lib.getAPIScopeTitle(id);
-
-    assert.equal(entry.getAPIScopeTitle(id), title, `${name} API scope title for ${id}`);
-    assert.equal(entry.Scope.getTitle(id), title, `${name} Scope.getTitle for ${id}`);
-  }
+  compareDefinitions(`${name} API scopes`, entry.getAppAPIScopes(), appScopes);
+  verifyScopeTitles(name, entry, scopeTitles);
 }
