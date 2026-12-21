@@ -7,37 +7,28 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Generate schemas, declarations and webpack bundle
+    - name: Generate schemas and declarations
       shell: bash
       run: |
         npm run schema:generate
         # The Anthropic SDK references missing undici-types paths. Check the packed declarations separately.
         npm run types:generate -- --skipLibCheck
         npm run schema:copy
-        # A tracked bundle or license must never hide missing build output.
-        rm -f webpack/index.js webpack/index.js.LICENSE.txt
-        npm run pack
-    - name: Verify the packed library and stage GitHub Pages locally
+    - name: Build the Pages site
+      id: pages
+      uses: ./.github/actions/build-pages
+    - name: Pack the staged bundle and verify the installed library
       id: pack
       shell: bash
+      env:
+        PAGES_PATH: ${{ steps.pages.outputs.path }}
       run: |
+        mkdir -p webpack
+        cp "$PAGES_PATH/webpack/index.js" "$PAGES_PATH/webpack/index.js.LICENSE.txt" webpack/
         filename="$(npm pack --silent --ignore-scripts --pack-destination "$RUNNER_TEMP")"
         tarball="$RUNNER_TEMP/$filename"
         checkout="$PWD"
         version="$(node -p "require('./package.json').version")"
-
-        # Mirror the tracked site without the old bundle or local build dependencies.
-        pages="$(mktemp -d)"
-        git archive HEAD -- . ':!webpack' | tar -x -C "$pages"
-        mkdir "$pages/webpack"
-        for file in index.js index.js.LICENSE.txt; do
-          if [[ ! -s "webpack/$file" ]]; then
-            echo "::error::Missing or empty webpack/$file"
-            exit 1
-          fi
-
-          cp "webpack/$file" "$pages/webpack/"
-        done
 
         # Resolve dependencies and ambient types just as a clean consumer would.
         unset NODE_PATH
@@ -51,11 +42,11 @@ runs:
         cmp "$checkout/assets/app/schema.d.ts" "$package/types/assets/app/schema.d.ts"
         cmp "$checkout/assets/capability/schema.d.ts" "$package/types/assets/capability/schema.d.ts"
         # The package regenerates declarations above. Pages serves the tracked assets.
-        diff -qr --exclude='*.d.ts' "$pages/assets" "$package/assets"
-        cmp "$pages/webpack/index.js" "$package/webpack/index.js"
-        cmp "$pages/webpack/index.js.LICENSE.txt" "$package/webpack/index.js.LICENSE.txt"
+        diff -qr --exclude='*.d.ts' "$PAGES_PATH/assets" "$package/assets"
+        cmp "$PAGES_PATH/webpack/index.js" "$package/webpack/index.js"
+        cmp "$PAGES_PATH/webpack/index.js.LICENSE.txt" "$package/webpack/index.js.LICENSE.txt"
 
         echo 'import type { AppManifest, CapabilityDefinition } from "homey-lib";' > consumer.ts
         "$checkout/node_modules/.bin/tsc" --noEmit --strict --target es2020 --module commonjs consumer.ts
-        node "$GITHUB_ACTION_PATH/verify-bundle.js" "$pages/webpack/index.js"
+        node "$GITHUB_ACTION_PATH/verify-bundle.js" "$PAGES_PATH/webpack/index.js"
         echo "path=$tarball" >> "$GITHUB_OUTPUT"
