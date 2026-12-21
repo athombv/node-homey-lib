@@ -1,0 +1,115 @@
+name: Release - Create Version (dry run only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Release channel
+        type: choice
+        required: true
+        default: alpha
+        options:
+          - alpha
+          - beta
+          - stable
+      version:
+        description: Version selection
+        type: choice
+        required: true
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+          - exact
+      target_version:
+        description: Exact target only (X.Y.Z, X.Y.Z-alpha.N or X.Y.Z-beta.N)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Require a release from develop
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check release source
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
+            echo "::error::Select develop to create a release. For other branches run Development - Build Branch."
+            exit 1
+          fi
+
+  version:
+    needs: source
+    if: inputs.channel == 'beta' || inputs.channel == 'stable'
+    uses: ./.github/workflows/npm-version.yml
+    with:
+      channel: ${{ inputs.channel }}
+      version: ${{ inputs.version }}
+      target_version: ${{ inputs.target_version }}
+
+  alpha:
+    needs: source
+    name: Alpha from develop
+    if: inputs.channel == 'alpha'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm ci --ignore-scripts --audit=false
+
+      - name: Restore version for a retry
+        if: github.run_attempt != 1
+        uses: actions/cache/restore@v5
+        with:
+          key: alpha-version-${{ github.run_id }}
+          path: .github/release/alpha-version.json
+          fail-on-cache-miss: true
+      - name: Prepare alpha version
+        id: release
+        env:
+          VERSION_ACTION: ${{ inputs.version }}
+          TARGET_VERSION: ${{ inputs.target_version }}
+        run: node .github/release/alpha-release.mjs prepare
+      - name: Save version for retries
+        if: github.run_attempt == 1
+        uses: actions/cache/save@v5
+        with:
+          key: alpha-version-${{ github.run_id }}
+          path: .github/release/alpha-version.json
+
+      - name: Validate release
+        id: tarball
+        uses: ./.github/actions/validate-release
+      - name: Check published package contents
+        id: package_status
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
+        run: node .github/release/alpha-release.mjs status
+      - name: Validate publication
+        if: steps.package_status.outputs.publish == 'true'
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
+        run: npm publish "$PACKAGE_TARBALL" --dry-run --tag alpha --registry https://registry.npmjs.org
+
+      - name: Summarize alpha release
+        env:
+          DIST_TAG: alpha
+          DRY_RUN: 'true'
+        run: node .github/release/release-summary.mjs
