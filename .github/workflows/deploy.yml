@@ -1,181 +1,369 @@
-name: Deploy
+name: Release - Create Version
 
-# About this workflow:
-# It is triggered on push events to branches production and testing. Then it performs a checkout of the current repo
-# and sets up a node environment (v12). Following, it will run `npm ci` to build the package. Next, it will look at your
-# commit message, if it includes '#patch', '#minor', or '#major' it will bump the package version accordingly.
-# Finally, the `npm publish` command will be run, when on branch testing it will run `npm publish --tag beta` to publish
-# it under the beta flag on npm. Note: if no '#patch', '#minor', or '#major' flag is present in the latest commit
-# AND the package version is not bumped manually the publish step will fail because we can not publish to an existing
-# version.
-
-# GitHub repo configuration:
-# 1. Go to Manage access and add 'Github Actions' team with role: admin.
-# 2. If you have protected branches, go to Branches > edit protected branch > enable 'Restrict who can push to
-#    matching branches' and add the 'athombv/github-actions' team.
-
-# Note: make sure to commit package-lock.json, this is needed for `npm ci`.
-
-# Defines the trigger for this action, in general you want it to run when pushing to production | testing. For more
-# information see: https://help.github.com/en/actions/automating-your-workflow-with-github-actions/events-that-trigger-workflows#about-workflow-events)
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: Release channel
+        type: choice
+        required: true
+        default: alpha
+        options:
+          - alpha
+          - beta
+          - stable
+      version:
+        description: Version selection
+        type: choice
+        required: true
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+          - exact
+      target_version:
+        description: Exact target only (X.Y.Z, X.Y.Z-alpha.N or X.Y.Z-beta.N)
+        type: string
+        required: false
+      dry_run:
+        description: Validate and pack without publishing or changing Git
+        type: boolean
+        default: true
   push:
     branches:
+      - testing
       - production
-      
+
 permissions:
-  id-token: write
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy_to_npm:
-    name: Deploy to NPM
-
-    # Only run this job if initiator is not the Homey Github Actions Bot to prevent loops
-    if: github.actor != 'homey-bot'
-
+  source:
+    name: Require a release from develop
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-
-      # Checks out the current repository.
-      - name: Checkout git repository
-        uses: actions/checkout@v2
-        with:
-          # The token below is only necessary if you want to push the version bump to a protected branch
-          token: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
-
-      # Set git config to reflect Homey Github Actions Bot user
-      - name: Set up HomeyGithubActionsBot git user
+      - name: Check release source
         run: |
-          git config --local user.email "sysadmin+githubactions@athom.com"
-          git config --local user.name "Homey Github Actions Bot"
+          if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
+            echo "::error::Select develop to create a release. For other branches run Development - Build Branch."
+            exit 1
+          fi
 
-      # Configures a Node.js environment.
-      - uses: actions/setup-node@v4
+  version:
+    needs: source
+    if: inputs.channel == 'beta' || inputs.channel == 'stable'
+    uses: ./.github/workflows/npm-version.yml
+    with:
+      channel: ${{ inputs.channel }}
+      version: ${{ inputs.version }}
+      target_version: ${{ inputs.target_version }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+
+  alpha:
+    needs: source
+    name: Alpha from develop
+    if: inputs.channel == 'alpha'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+    outputs:
+      published_version: ${{ steps.upload.outcome == 'success' && steps.release.outputs.version || '' }}
+    steps:
+      - uses: actions/checkout@v7
         with:
-          node-version: '24'
+          fetch-depth: 0
+          persist-credentials: ${{ !inputs.dry_run }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
+      - run: npm ci --ignore-scripts --audit=false
 
-      # Run `npm ci && npm run build` to re-create your local environment (make sure to commit your - package-lock.json!).
-      - name: Build
-        run: |
-          npm ci
-          npm run build --if-present
-          
-      - name: Commit and push webpack build artefact
-        run: |
-          git add webpack/index.js || echo "Webpack build artefact did not change"
-          git commit -m "build: update webpack artefact" || echo "No changes to commit"
-          git push
-      
-      - name: Version bump patch
-        if: "contains(github.event.head_commit.message, '#patch') && !contains(github.event.head_commit.message, '#minor') && !contains(github.event.head_commit.message, '#major')"
-        run: |
-          npm version patch
-          git config pull.rebase false
-          git pull
-          git push --follow-tags
-          
-      - name: Version bump minor
-        if: "contains(github.event.head_commit.message, '#minor') && !contains(github.event.head_commit.message, '#major')"
-        run: |
-          npm version minor
-          git config pull.rebase false
-          git pull
-          git push --follow-tags
-          
-      - name: Version bump major
-        if: "contains(github.event.head_commit.message, '#major')"
-        run: |
-          npm version major
-          git config pull.rebase false
-          git pull
-          git push --follow-tags
-     
-      # Publish when this action is running on branch production
-      - name: Publish
-        run: |
-          npm publish
-          VERSION="$(node -p "require('./package.json').version")"
-          echo package_version=${VERSION} >> $GITHUB_ENV
+      - name: Restore version for a retry
+        if: github.run_attempt != 1
+        uses: actions/cache/restore@v5
+        with:
+          key: alpha-version-${{ github.run_id }}
+          path: .github/release/alpha-version.json
+          fail-on-cache-miss: true
+      - name: Prepare alpha version
+        id: release
+        env:
+          VERSION_ACTION: ${{ inputs.version }}
+          TARGET_VERSION: ${{ inputs.target_version }}
+        run: node .github/release/alpha-release.mjs prepare
+      - name: Save version for retries
+        if: github.run_attempt == 1
+        uses: actions/cache/save@v5
+        with:
+          key: alpha-version-${{ github.run_id }}
+          path: .github/release/alpha-version.json
 
-  trigger-repository-dispatch-event:
-    needs: deploy_to_npm
-    name: Update dependent repositories
+      - name: Validate release
+        id: tarball
+        uses: ./.github/actions/validate-release
+      - name: Check published package contents
+        id: package_status
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
+        run: node .github/release/alpha-release.mjs status
+      - name: Validate publication
+        if: steps.package_status.outputs.publish == 'true'
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
+        run: npm publish "$PACKAGE_TARBALL" --dry-run --tag alpha --registry https://registry.npmjs.org
+
+      - name: Prepare isolated alpha commit and tag
+        if: ${{ !inputs.dry_run && steps.release.outputs.already_published == 'false' }}
+        id: git_release
+        env:
+          PUBLISH_NEEDED: ${{ steps.package_status.outputs.publish }}
+        run: |
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          node .github/release/alpha-release.mjs prepare-git
+      - name: Publish alpha package
+        if: ${{ !inputs.dry_run && steps.package_status.outputs.publish == 'true' }}
+        id: upload
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
+        run: npm publish "$PACKAGE_TARBALL" --tag alpha --registry https://registry.npmjs.org
+      - name: Push alpha tag
+        if: steps.git_release.outputs.push == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: git push origin "refs/tags/v$VERSION"
+
+      - name: Summarize alpha release
+        env:
+          DIST_TAG: alpha
+          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISH_NEEDED: ${{ steps.package_status.outputs.publish }}
+          GIT_RELEASE: ${{ steps.git_release.outcome == 'success' }}
+        run: node .github/release/release-summary.mjs
+
+  eligibility:
+    name: Verify promoted contents
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      dist_tag: ${{ steps.package.outputs.dist_tag }}
+      version: ${{ steps.package.outputs.version }}
     steps:
-
-      # Note: insert '<org>/<repo>' below (e.g. athombv/create-nodejs), and specify "event_type"
-      - name: Trigger repository dispatch event athombv/node-homey
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Require a matching tag and version
+        id: package
+        run: node .github/release/promoted-release.mjs check
+      - name: Verify published GitHub Release
+        if: steps.package.outputs.dist_tag == 'latest'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v${{ steps.package.outputs.version }}
         run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/node-homey/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+          set -euo pipefail
 
-      - name: Trigger repository dispatch event athombv/homey-mobile-app
-        run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/homey-mobile-app/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+          RELEASE_JSON="$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,publishedAt,tagName 2>/dev/null)" || {
+            echo "::error::A published GitHub Release for $RELEASE_TAG is required before publishing to npm."
+            exit 1
+          }
 
-      - name: Trigger repository dispatch event athombv/athom-cloud-apps-api
-        run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/athom-cloud-apps-api/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+          IS_DRAFT="$(jq -r '.isDraft' <<< "$RELEASE_JSON")"
+          IS_PRERELEASE="$(jq -r '.isPrerelease' <<< "$RELEASE_JSON")"
+          PUBLISHED_AT="$(jq -r '.publishedAt // empty' <<< "$RELEASE_JSON")"
+          RELEASE_TAG_NAME="$(jq -r '.tagName' <<< "$RELEASE_JSON")"
 
-      - name: Trigger repository dispatch event athombv/lambda-apps-onupload
-        run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/lambda-apps-onupload/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
-            
+          if [ "$IS_DRAFT" = "true" ] || [ "$IS_PRERELEASE" = "true" ] || [ -z "$PUBLISHED_AT" ]; then
+            echo "::error::$RELEASE_TAG must be a published stable GitHub Release."
+            exit 1
+          fi
 
-      - name: Trigger repository dispatch event athombv/athom-cloud-driver-reference
-        run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/athom-cloud-driver-reference/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+          if [ "$RELEASE_TAG_NAME" != "$RELEASE_TAG" ]; then
+            echo "::error::Expected release tag $RELEASE_TAG, but found $RELEASE_TAG_NAME."
+            exit 1
+          fi
 
-      - name: Trigger repository dispatch event athombv/node-homey-os
+  publish:
+    name: Publish to npm
+    needs: eligibility
+    if: needs.eligibility.outputs.dist_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DIST_TAG: ${{ needs.eligibility.outputs.dist_tag }}
+      VERSION: ${{ needs.eligibility.outputs.version }}
+    outputs:
+      published_version: ${{ steps.upload.outcome == 'success' && needs.eligibility.outputs.version || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci --ignore-scripts --audit=false
+      - name: Validate release
+        id: tarball
+        uses: ./.github/actions/validate-release
+      - name: Check published package contents
+        id: package_status
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
         run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/node-homey-os/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+          # Package validation regenerates these two declarations and checks the packed types.
+          git diff --exit-code HEAD -- . \
+            ':(exclude)assets/app/schema.d.ts' ':(exclude)assets/capability/schema.d.ts'
+          node .github/release/promoted-release.mjs status
 
-      - name: Trigger repository dispatch event athombv/homey-client
-        run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/homey-client/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+      - name: Publish package
+        if: steps.package_status.outputs.publish == 'true'
+        id: upload
+        env:
+          PACKAGE_TARBALL: ${{ steps.tarball.outputs.path }}
+        run: npm publish "$PACKAGE_TARBALL" --tag "$DIST_TAG" --registry https://registry.npmjs.org
 
-      - name: Trigger repository dispatch event athombv/homey-web-app
-        run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/homey-web-app/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+      - name: Summarize publication
+        env:
+          PUBLISH_NEEDED: ${{ steps.package_status.outputs.publish }}
+        run: node .github/release/release-summary.mjs
 
-      - name: Trigger repository dispatch event athombv/athom-cloud-website
+  latest:
+    name: Wait for npm latest
+    needs: publish
+    if: github.ref == 'refs/heads/production' && needs.publish.outputs.published_version != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Confirm consumers can install the new version
+        env:
+          VERSION: ${{ needs.publish.outputs.published_version }}
         run: |
-          curl -X POST \
-            https://api.github.com/repos/athombv/athom-cloud-website/dispatches \
-            -H 'Accept: application/vnd.github.everest-preview+json' \
-            -H 'Authorization: token ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}' \
-            -d '{"event_type": "update-homey-lib"}'
+          for _ in $(seq 1 30); do
+            if [ "$(npm view homey-lib dist-tags.latest --registry https://registry.npmjs.org)" = "$VERSION" ]; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::npm does not serve homey-lib@$VERSION as latest after 10 minutes"
+          exit 1
+
+  dependents:
+    name: Update ${{ matrix.repository }}
+    needs: latest
+    runs-on: ubuntu-latest
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - node-homey
+          - homey-mobile-app
+          - athom-cloud-apps-api
+          - lambda-apps-onupload
+          - athom-cloud-driver-reference
+          - node-homey-os
+          - homey-client
+          - homey-web-app
+          - athom-cloud-website
+    steps:
+      - name: Request Homey Lib update
+        env:
+          GH_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+          REPOSITORY: ${{ matrix.repository }}
+        run: gh api --method POST "repos/athombv/$REPOSITORY/dispatches" -f event_type=update-homey-lib
+
+  deployment:
+    name: Report npm deployment
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Normalize deployment channel
+        id: destination
+        env:
+          CHANNEL: ${{ vars.SLACK_DEVELOPMENT_NOTIFICATIONS_CHANNEL_ID }}
+        run: |
+          [[ "$CHANNEL" =~ ^[[:space:]]*([CG][A-Z0-9]+)[[:space:]]*$ ]] || exit 1
+          echo "channel=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+      - name: Send compact deployment notice
+        uses: slackapi/slack-github-action@v4.0.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_HOMEY_GITHUB_APP }}
+          payload: |
+            channel: "${{ steps.destination.outputs.channel }}"
+            text: "✅ <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|homey-lib@${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}> published to npm"
+            unfurl_links: false
+            unfurl_media: false
+
+  announcement:
+    name: Announce npm release
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || (github.ref == 'refs/heads/production' && needs.publish.outputs.published_version != '')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare Slack release notification
+        env:
+          CHANNEL: ${{ vars.SLACK_TESTING_HOMEY_DEVELOPER_PLATFORM_CHANNEL_ID }}
+          VERSION: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$CHANNEL" =~ ^[CG][A-Z0-9]+$ ]] || exit 1
+          if [[ "$VERSION" == *-alpha.* ]]; then
+            jq -n --arg tag "v$VERSION" '{tagName: $tag}' > "$RUNNER_TEMP/announcement.json"
+          else
+            gh release view "v$VERSION" --json author,body,tagName,url > "$RUNNER_TEMP/announcement.json"
+          fi
+          unset GH_TOKEN
+          node .github/slack/release.mjs < "$RUNNER_TEMP/announcement.json" |
+            jq -e --arg channel "$CHANNEL" '.channel = $channel' > "$RUNNER_TEMP/slack-release-notification.json"
+      - name: Send Slack release notification
+        uses: slackapi/slack-github-action@v4.0.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_HOMEY_GITHUB_APP }}
+          payload-file-path: ${{ runner.temp }}/slack-release-notification.json
+
+  dashboard:
+    name: Refresh Developer Platform dashboard
+    needs: [alpha, publish]
+    if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
+    permissions: {}
+    uses: ./.github/workflows/platform-refresh.yml
+    with:
+      version: ${{ needs.alpha.outputs.published_version || needs.publish.outputs.published_version }}
+    secrets:
+      HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}

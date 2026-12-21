@@ -1,51 +1,47 @@
-name: Test
+name: CI - Test
 
-# Optional secrets:
-# - SSH_KEY: if `npm ci` needs to install private npm packages, make sure to enable webfactory/ssh-agent@v0.2.0 step
-
-# GitHub repo configuration:
-# 1. If you have protected branches, go to Branches > edit protected branch > enable 'Require status checks to pass before 
-#    merging' and select the 'Test' status check.
-
-# Note: make sure to commit package-lock.json, this is needed for `npm ci`.
-
-# Defines the trigger for this action (by default on push to master/production and on all pull requests)
-# For more information see: https://help.github.com/en/actions/automating-your-workflow-with-github-actions/events-that-trigger-workflows#about-workflow-events)
 on:
+  workflow_dispatch:
+  pull_request:
   push:
     branches:
+      - develop
       - master
       - production
-  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    name: Run
+    name: Test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-
-    # Define a strategy for running these tests on various operating systems and Node.js versions in parallel.
     strategy:
+      fail-fast: false
       matrix:
-        node: [12, 16]
-
+        node: [12, 16, 24]
     steps:
-      # Checks out the current repository.
-      - uses: actions/checkout@v2
-
-      # Configures a Node.js environment.
-      - uses: actions/setup-node@v1
+      - uses: actions/checkout@v7
         with:
-          node-version: ${{ matrix.node }} # Important: use the matrix.node property when using a matrix strategy
-      
-      # Set SSH key
-      - uses: webfactory/ssh-agent@v0.4.1
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Verify the promotion matches its stable tag
+        if: >-
+          matrix.node == 24 && github.event_name == 'pull_request' &&
+          ((github.base_ref == 'master' && (startsWith(github.head_ref, 'release/v') || github.head_ref == 'develop')) ||
+          github.base_ref == 'production')
         env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-        if: env.SSH_KEY != null
-        with:
-          ssh-private-key: ${{ env.SSH_KEY }}
-
-      # Run `npm ci` to re-create your local environment (make sure to commit your package-lock.json!).
-      # Finally run `npm test` (make sure you have defined a proper test command in package.json).
-      - run: npm ci
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/release/check-promotion.mjs
+      - run: npm ci --ignore-scripts --audit=false
       - run: npm test
+      - name: Test release automation
+        if: matrix.node == 24
+        run: node --test .github/release/test/*.test.mjs
+      - name: Build and verify the npm package
+        if: matrix.node == 24
+        uses: ./.github/actions/validate-release

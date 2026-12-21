@@ -1,6 +1,6 @@
 {
   "name": "homey-lib",
-  "version": "2.52.0",
+  "version": "2.56.0",
   "description": "Shared Library for Homey",
   "types": "types/index.d.ts",
   "main": "index.js",
@@ -40,7 +40,7 @@
   },
   "peerDependencies": {
     "@anthropic-ai/sdk": ">=0.91.0",
-    "openai": ">=4.0.0"
+    "openai": ">=4.87.0"
   },
   "peerDependenciesMeta": {
     "@anthropic-ai/sdk": {

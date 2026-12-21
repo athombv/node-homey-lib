@@ -182,5 +182,20 @@
   "cooking_time",
   "power_level",
   "power_boost",
-  "progress"
+  "progress",
+  "pan",
+  "tilt",
+  "zoom",
+  "pan_step",
+  "tilt_step",
+  "zoom_step",
+  "pan_set",
+  "tilt_set",
+  "zoom_set",
+  "ptz_speed",
+  "ptz_preset",
+  "ptz_moving",
+  "privacy_mode",
+  "night_vision",
+  "night_vision_illumination"
 ]

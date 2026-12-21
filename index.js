@@ -5,6 +5,7 @@ const Capability = require('./lib/Capability');
 const Device = require('./lib/Device');
 const Energy = require('./lib/Energy');
 const Media = require('./lib/Media');
+const Scope = require('./lib/Scope');
 const Signal = require('./lib/Signal');
 const Util = require('./lib/Util');
 
@@ -32,6 +33,7 @@ module.exports.Capability = Capability;
 module.exports.Device = Device;
 module.exports.Energy = Energy;
 module.exports.Media = Media;
+module.exports.Scope = Scope;
 module.exports.Signal = Signal;
 module.exports.Util = Util;
 module.exports.AIReviewer = AIReviewer;
@@ -55,8 +57,13 @@ module.exports.getAppLocales = App.getLocales.bind(App);
 module.exports.getAppCategories = App.getCategories.bind(App);
 /** @type {typeof App.getPermissions} */
 module.exports.getAppPermissions = App.getPermissions.bind(App);
+/** @type {typeof App.getAPIScopes} */
+module.exports.getAppAPIScopes = App.getAPIScopes.bind(App);
 /** @type {typeof App.getBrandColor} */
 module.exports.getAppBrandColor = App.getBrandColor.bind(App);
+
+/** @type {typeof Scope.getTitle} */
+module.exports.getAPIScopeTitle = Scope.getTitle.bind(Scope);
 
 /** @type {typeof Media.getCodecs} */
 module.exports.getMediaCodecs = Media.getCodecs.bind(Media);
