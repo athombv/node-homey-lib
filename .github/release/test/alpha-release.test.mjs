@@ -83,9 +83,50 @@ test('registry errors, malformed responses and conflicting contents stop publica
   const version = '0.0.0-alpha.1';
   for (const metadata of [{}, { dist: { integrity: 'sha512-different' } }]) {
     assert.throws(() => {
-      shouldPublishPackage('sha512-original', version, { [version]: metadata });
+      const registry = { versions: { [version]: metadata } };
+      shouldPublishPackage({ integrity: 'sha512-original', version, registry, distTag: 'alpha' });
     }, /different or unverifiable/);
   }
+});
+
+test('an unpublished version must advance its npm channel and latest', () => {
+  const registry = {
+    versions: {},
+    'dist-tags': { latest: '2.56.0', alpha: '2.56.1-alpha.3', beta: '2.56.1-beta.1' },
+  };
+
+  for (const [distTag, version] of [
+    ['alpha', '2.56.1-alpha.2'],
+    ['beta', '2.56.1-beta.0'],
+    ['latest', '2.55.1'],
+  ]) {
+    assert.throws(() => {
+      shouldPublishPackage({ registry, version, distTag });
+    }, /must advance npm/);
+  }
+
+  const version = '2.56.1-beta.2';
+  assert.equal(shouldPublishPackage({ registry, version, distTag: 'beta' }), true);
+  assert.throws(() => {
+    shouldPublishPackage({ registry, version, distTag: 'latest' });
+  }, /Expected npm tag/);
+
+  const first = { versions: {}, 'dist-tags': { latest: '2.56.0' } };
+  assert.equal(shouldPublishPackage({ registry: first, version, distTag: 'beta' }), true);
+  assert.throws(() => {
+    shouldPublishPackage({ registry: { versions: {} }, version, distTag: 'beta' });
+  }, /Cannot verify/);
+});
+
+test('retrying an older identical tarball leaves newer npm tags alone', () => {
+  const version = '2.56.1-beta.0';
+  const integrity = 'sha512-original';
+  const registry = {
+    versions: { [version]: { dist: { integrity } } },
+    'dist-tags': { latest: '2.56.1', beta: '2.56.1-beta.1' },
+  };
+
+  assert.equal(shouldPublishPackage({ integrity, version, registry, distTag: 'beta' }), false);
 });
 
 function createFixture(t) {
@@ -147,7 +188,7 @@ function createFixture(t) {
       VERSION_ACTION: 'auto',
       TARGET_VERSION: '',
       PACKAGE_TARBALL: tarball,
-      REGISTRY: JSON.stringify({ name, versions }),
+      REGISTRY: JSON.stringify({ name, versions, 'dist-tags': { latest: '1.2.2' } }),
       npm_config_offline: 'true',
       ...options,
     };

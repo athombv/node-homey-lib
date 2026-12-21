@@ -102,14 +102,14 @@ if (import.meta.main) {
   assertNoPendingStableRelease(production.version, mergedTags.split('\n'));
 
   const tags = execFileSync('git', ['tag', '--list', 'v*'], { encoding: 'utf8' });
-  const published = await readRegistry(current.name);
+  const { versions } = await readRegistry(current.name);
   const next = resolveReleaseVersion({
     current: current.version,
     production: production.version,
     channel,
     action,
     target,
-    versions: Object.keys(published),
+    versions: Object.keys(versions),
     tags: tags.split('\n'),
   });
 
