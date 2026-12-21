@@ -205,16 +205,16 @@ function createFixture(t) {
     versions[version] = { dist: { integrity: packageIntegrity(tarball) } };
   }
 
-  return { git, run, source, tag, version, manifest, publishFixture };
+  return { git, run, source, tag, version, tarball, manifest, publishFixture };
 }
 
 test('alpha commits only metadata and recognizes a completed retry', (t) => {
-  const { git, run, source, tag, version, publishFixture } = createFixture(t);
+  const { git, run, source, tag, version, tarball, publishFixture } = createFixture(t);
   const options = { PUBLISH_NEEDED: 'true' };
   const selection = run('prepare');
 
   assert.equal(selection, `version=${version}\nalready_published=false`);
-  assert.equal(run('status'), 'publish=true');
+  assert.equal(run('status'), `publish=true\nintegrity=${packageIntegrity(tarball)}`);
   assert.equal(git('rev-parse', 'HEAD'), source);
   assert.equal(git('tag', '--list'), '');
 
