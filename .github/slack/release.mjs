@@ -26,7 +26,10 @@ export function render(release, { isPreview = false, actor = 'homey-bot' } = {})
     };
   }
 
-  const attribution = isPrerelease ? 'Announced by' : 'Published by';
+  const legacyPreview = isPreview && release.legacyPreview === true;
+  const sourceLink = isPrerelease || legacyPreview;
+  let attribution = isPrerelease ? 'Announced by' : 'Published by';
+  if (legacyPreview) attribution = 'Previewed by';
   const user = isPrerelease ? actor : release.author?.login || actor;
   const repositoryUrl = release.url.split(/\/(?:releases\/tag|tree)\//)[0];
   const repository = new URL(repositoryUrl).pathname.slice(1);
@@ -81,7 +84,7 @@ export function render(release, { isPreview = false, actor = 'homey-bot' } = {})
         elements: [
           {
             type: 'button',
-            text: { type: 'plain_text', text: isPrerelease ? 'Source tag' : 'GitHub Release' },
+            text: { type: 'plain_text', text: sourceLink ? 'Source tag' : 'GitHub Release' },
             url: release.url,
           },
           {

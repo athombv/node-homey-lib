@@ -82,7 +82,10 @@ the nine downstream updates. Dry runs and skipped uploads send nothing.
 - **Stable** posts the changelog from the published GitHub Release.
 
 `slack-preview` sends a real message to the development Slack test channel.
+While production and the legacy `v2.56.0` tag still point to the original commit,
+the default preview links to its source and labels the missing release notes.
 `slack-resend` sends to the testing channel after verifying npm and Git.
+Stable resends always require a published GitHub Release.
 For a local preview with no Slack traffic use
 `node .github/slack/release.mjs < .github/slack/fixtures/standard.json`.
 Retry a failed dashboard refresh with **Slack - Refresh Developer Platform dashboard**
