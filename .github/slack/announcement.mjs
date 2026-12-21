@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listReleases } from '../release/changelog.mjs';
 
 const tagPattern =
   /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(alpha|beta)\.(?:0|[1-9]\d*))?$/;
@@ -9,13 +10,39 @@ const production = 'refs/remotes/origin/production';
 const legacyCommit = 'ec21a238ec4921dba13a34142bf13215865400c0';
 
 function viewRelease(repository, tagName) {
-  const fields = 'tagName,author,body,url,isDraft,isPrerelease,publishedAt';
-  const json = execFileSync(
-    'gh',
-    ['release', 'view', tagName, '--repo', repository, '--json', fields],
-    { encoding: 'utf8' },
-  );
-  return JSON.parse(json);
+  const release = listReleases(repository).find((item) => {
+    return item.tag_name === tagName;
+  });
+  if (!release) throw new Error(`No GitHub Release found for ${tagName}.`);
+
+  return {
+    tagName: release.tag_name,
+    isDraft: release.draft,
+    isPrerelease: release.prerelease,
+    publishedAt: release.published_at,
+    url: release.html_url,
+    author: release.author,
+    body: release.body,
+  };
+}
+
+export function reviewedRelease(release, tagName) {
+  const match = tagPattern.exec(tagName);
+  if (!match || match[0] !== tagName || match[1] === 'alpha') {
+    throw new Error('Expected a stable or beta release tag.');
+  }
+  const beta = match[1] === 'beta';
+  const channel = beta ? 'beta' : 'stable';
+  if (
+    release.tagName !== tagName ||
+    release.isDraft !== false ||
+    release.isPrerelease !== beta ||
+    !release.publishedAt ||
+    !release.body?.trim()
+  ) {
+    throw new Error(`Expected a published ${channel} GitHub Release with notes for ${tagName}.`);
+  }
+  return release;
 }
 
 async function verifyPublication(name, version, channel, fetchRegistry) {
@@ -88,10 +115,6 @@ export async function selectAnnouncement(
     throw new Error('Production must contain a stable release.');
   }
 
-  if (resend && channel === 'beta' && !env.BETA_NOTES?.trim()) {
-    throw new Error('Include what changed and what to test for a selected beta.');
-  }
-
   if (!resend && channel === 'latest') {
     // The last legacy release has a production tag but no GitHub Release.
     if (
@@ -106,8 +129,6 @@ export async function selectAnnouncement(
         legacyPreview: true,
       };
     }
-
-    return await readRelease(GITHUB_REPOSITORY, tagName);
   }
 
   const version = tagName.slice(1);
@@ -120,37 +141,23 @@ export async function selectAnnouncement(
 
   if (resend) await verifyPublication(manifest.name, version, channel, fetchRegistry);
 
-  if (channel !== 'latest') {
-    const article = channel === 'alpha' ? 'an' : 'a';
-    return {
-      tagName,
-      url: `https://github.com/${GITHUB_REPOSITORY}/tree/${tagName}`,
-      body:
-        channel === 'beta' && env.BETA_NOTES?.trim()
-          ? env.BETA_NOTES.trim()
-          : `This is ${article} ${channel} build. Use the exact version below to try it.`,
-    };
-  }
+  if (channel === 'alpha') return { tagName };
 
-  if (git('rev-parse', `${tag}^{tree}`) !== git('rev-parse', `${production}^{tree}`)) {
+  if (resend && channel === 'latest' && git('rev-parse', `${tag}^{tree}`) !== git('rev-parse', `${production}^{tree}`)) {
     throw new Error(`Production contents do not match ${tagName}.`);
   }
 
   const release = await readRelease(GITHUB_REPOSITORY, tagName);
-
-  if (
-    release.tagName !== tagName ||
-    release.isDraft !== false ||
-    release.isPrerelease !== false ||
-    !release.publishedAt
-  ) {
-    throw new Error(`A published stable GitHub Release is required for ${tagName}.`);
-  }
-
+  if (resend) return reviewedRelease(release, tagName);
   return release;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const release = await selectAnnouncement(process.env);
-  process.stdout.write(JSON.stringify(release));
+  if (process.argv[2] === 'published') {
+    const { GITHUB_REPOSITORY, RELEASE_TAG } = process.env;
+    const release = viewRelease(GITHUB_REPOSITORY, RELEASE_TAG);
+    process.stdout.write(JSON.stringify(reviewedRelease(release, RELEASE_TAG)));
+  } else {
+    process.stdout.write(JSON.stringify(await selectAnnouncement(process.env)));
+  }
 }

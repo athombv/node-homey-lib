@@ -60,7 +60,7 @@ test('oversized changelogs link back to the complete release within the markdown
   assert.ok(notes.includes(release.url));
 });
 
-test(`beta notifications link to the source tag and credit the announcer`, () => {
+test(`beta notifications link to the GitHub Release and credit the announcer`, () => {
   const fixture = new URL(`.github/slack/fixtures/beta.json`, root);
   const prerelease = JSON.parse(readFileSync(fixture, 'utf8'));
   const version = prerelease.tagName.slice(1);
@@ -84,7 +84,7 @@ test(`beta notifications link to the source tag and credit the announcer`, () =>
   );
   assert.equal(notes.text, prerelease.body);
   assert.ok(install.text.text.includes(`npm install homey-lib@${version}`));
-  assert.equal(actions.elements[0].text.text, 'Source tag');
+  assert.equal(actions.elements[0].text.text, 'GitHub Release');
   assert.equal(actions.elements[0].url, prerelease.url);
   assert.equal(actions.elements[1].url, `https://www.npmjs.com/package/homey-lib/v/${version}`);
 

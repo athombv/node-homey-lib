@@ -1,5 +1,5 @@
 {
   "tagName": "v4.6.6-beta.0",
-  "url": "https://github.com/athombv/node-homey-lib/tree/v4.6.6-beta.0",
-  "body": "Example Homey Lib beta build for testing."
+  "url": "https://github.com/athombv/node-homey-lib/releases/tag/v4.6.6-beta.0",
+  "body": "- Fixed validation of Flow dropdown options with missing titles."
 }

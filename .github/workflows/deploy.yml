@@ -27,6 +27,14 @@ on:
         description: Exact target only (X.Y.Z, X.Y.Z-alpha.N or X.Y.Z-beta.N)
         type: string
         required: false
+      generate_changelog:
+        description: Generate a developer changelog with AI for the beta or stable draft
+        type: boolean
+        default: false
+      announce_beta:
+        description: Announce this beta in Slack (publish the reviewed prerelease before testing)
+        type: boolean
+        default: false
       dry_run:
         description: Validate and pack without publishing or changing Git
         type: boolean
@@ -51,7 +59,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check release source
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          ANNOUNCE_BETA: ${{ inputs.announce_beta }}
+          GENERATE_CHANGELOG: ${{ inputs.generate_changelog }}
         run: |
+          if [[ "$ANNOUNCE_BETA" == true && "$CHANNEL" != beta ]]; then
+            echo "::error::Select beta to request a beta announcement."
+            exit 1
+          fi
+          if [[ "$GENERATE_CHANGELOG" == true && "$CHANNEL" == alpha ]]; then
+            echo "::error::Alpha releases have no changelog. Select beta or stable."
+            exit 1
+          fi
           if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
             echo "::error::Select develop to create a release. For other branches run Development - Build Branch."
             exit 1
@@ -65,9 +85,26 @@ jobs:
       channel: ${{ inputs.channel }}
       version: ${{ inputs.version }}
       target_version: ${{ inputs.target_version }}
+      announce_beta: ${{ inputs.announce_beta }}
       dry_run: ${{ inputs.dry_run }}
     secrets:
       HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN: ${{ secrets.HOMEY_GITHUB_ACTIONS_BOT_PERSONAL_ACCESS_TOKEN }}
+
+  changelog:
+    needs: version
+    if: inputs.generate_changelog && !inputs.dry_run
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    uses: ./.github/workflows/generate-changelog.lock.yml
+    with:
+      release-tag: ${{ needs.version.outputs.tag }}
+      draft-id: ${{ needs.version.outputs.draft_id }}
+      body-hash: ${{ needs.version.outputs.body_hash }}
+      dry-run: false
+    secrets:
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
 
   alpha:
     needs: source
@@ -159,6 +196,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
+      announce: ${{ steps.package.outputs.announce }}
       dist_tag: ${{ steps.package.outputs.dist_tag }}
       version: ${{ steps.package.outputs.version }}
     steps:
@@ -172,33 +210,12 @@ jobs:
       - name: Require a matching tag and version
         id: package
         run: node .github/release/promoted-release.mjs check
-      - name: Verify published GitHub Release
-        if: steps.package.outputs.dist_tag == 'latest'
+      - name: Require reviewed notes for stable and selected beta releases
+        if: steps.package.outputs.announce == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: v${{ steps.package.outputs.version }}
-        run: |
-          set -euo pipefail
-
-          RELEASE_JSON="$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,publishedAt,tagName 2>/dev/null)" || {
-            echo "::error::A published GitHub Release for $RELEASE_TAG is required before publishing to npm."
-            exit 1
-          }
-
-          IS_DRAFT="$(jq -r '.isDraft' <<< "$RELEASE_JSON")"
-          IS_PRERELEASE="$(jq -r '.isPrerelease' <<< "$RELEASE_JSON")"
-          PUBLISHED_AT="$(jq -r '.publishedAt // empty' <<< "$RELEASE_JSON")"
-          RELEASE_TAG_NAME="$(jq -r '.tagName' <<< "$RELEASE_JSON")"
-
-          if [ "$IS_DRAFT" = "true" ] || [ "$IS_PRERELEASE" = "true" ] || [ -z "$PUBLISHED_AT" ]; then
-            echo "::error::$RELEASE_TAG must be a published stable GitHub Release."
-            exit 1
-          fi
-
-          if [ "$RELEASE_TAG_NAME" != "$RELEASE_TAG" ]; then
-            echo "::error::Expected release tag $RELEASE_TAG, but found $RELEASE_TAG_NAME."
-            exit 1
-          fi
+        run: node .github/slack/announcement.mjs published > /dev/null
 
   publish:
     name: Publish to npm
@@ -332,8 +349,10 @@ jobs:
 
   announcement:
     name: Announce npm release
-    needs: availability
-    if: ${{ !cancelled() && needs.availability.result == 'success' && github.ref != 'refs/heads/testing' }}
+    needs: [availability, eligibility]
+    if: >-
+      ${{ !cancelled() && needs.availability.result == 'success' &&
+      (github.ref == 'refs/heads/develop' || needs.eligibility.outputs.announce == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -356,7 +375,7 @@ jobs:
           if [[ "$VERSION" == *-alpha.* ]]; then
             jq -n --arg tag "v$VERSION" '{tagName: $tag}' > "$RUNNER_TEMP/announcement.json"
           else
-            gh release view "v$VERSION" --json author,body,tagName,url > "$RUNNER_TEMP/announcement.json"
+            RELEASE_TAG="v$VERSION" node .github/slack/announcement.mjs published > "$RUNNER_TEMP/announcement.json"
           fi
           unset GH_TOKEN
           node .github/slack/release.mjs < "$RUNNER_TEMP/announcement.json" |
@@ -382,7 +401,7 @@ jobs:
 
   report:
     name: Summarize release delivery
-    needs: [alpha, publish, availability, deployment, announcement, dashboard, dependents]
+    needs: [alpha, publish, eligibility, availability, deployment, announcement, dashboard, dependents]
     if: ${{ !cancelled() && (needs.alpha.outputs.published_version != '' || needs.publish.outputs.published_version != '') }}
     runs-on: ubuntu-latest
     permissions: {}
@@ -396,13 +415,14 @@ jobs:
           ANNOUNCEMENT: ${{ needs.announcement.result }}
           DASHBOARD: ${{ needs.dashboard.result }}
           DEPENDENTS: ${{ needs.dependents.result }}
+          ANNOUNCE: ${{ needs.eligibility.outputs.announce }}
           ALPHA_RESULT: ${{ needs.alpha.result }}
         run: |
           if [[ "$AVAILABILITY" == success ]]; then
             AVAILABILITY="verified after ${WAIT_SECONDS}s"
           fi
-          if [[ "$GITHUB_REF_NAME" == testing ]]; then
-            ANNOUNCEMENT="manual for selected betas"
+          if [[ "$GITHUB_REF_NAME" == testing && "$ANNOUNCE" != true ]]; then
+            ANNOUNCEMENT="beta announcement disabled"
           fi
           if [[ "$GITHUB_REF_NAME" != production ]]; then
             DEPENDENTS="stable only"

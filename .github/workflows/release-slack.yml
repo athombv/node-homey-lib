@@ -15,20 +15,17 @@ on:
         type: string
         description: Git tag (default production, specify vX.Y.Z-alpha.N or vX.Y.Z-beta.N for a prerelease)
         required: false
-      beta_notes:
-        type: string
-        description: What changed and what to test (for selected betas only)
-        required: false
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   notify:
+    if: github.ref == 'refs/heads/develop'
+    # GitHub requires push access to see draft releases in a preview.
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
-      - name: Require maintained notification workflow
-        run: test "$GITHUB_REF" = refs/heads/develop
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -40,7 +37,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
-          BETA_NOTES: ${{ inputs.beta_notes }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: node .github/slack/announcement.mjs > "$RUNNER_TEMP/announcement.json"
       - name: Render Slack message

@@ -9,8 +9,8 @@ Use **Development - Build Branch** for an installable artifact from a feature br
 - Inspect the source commit, version, tag and npm destination in the run summary.
   A dry run reserves no version and cannot verify npm publishing permissions.
 - Stable preparation checks production against its tag, npm latest and pending promotions.
-  The read-only preview stops on visible drafts, but GitHub can hide draft releases from
-  tokens without push access. Confirm there are no drafts before a live release.
+  The read-only preview stops on visible stable drafts, but GitHub can hide draft releases from
+  tokens without push access. Confirm there are no pending stable drafts before a live release.
   The final legacy tag `v2.56.0` predates GitHub Releases. Its original commit
   alone is exempt from the published GitHub Release requirement.
 
@@ -25,7 +25,7 @@ the selected ref before running it. During migration, freeze legacy production p
 | Channel | With dry run disabled | Publication |
 |---|---|---|
 | Alpha | Build an isolated version commit and tag. Leave develop unchanged. | Upload to npm alpha, then push the tag. |
-| Beta | Commit the version on develop and push its tag atomically. | Promote that tag to testing for npm beta. |
+| Beta | Push the version commit and tag atomically, then create an editable GitHub prerelease draft. | Promote that tag to testing for npm beta. |
 | Stable | Commit the version on develop, push its tag and release branch atomically, create a draft GitHub Release and open a PR to master. | Merge to master, publish the reviewed GitHub Release, then merge the production PR for npm latest. |
 
 Use merge commits to preserve tag ancestry. Check the merged tree against the tag
@@ -33,7 +33,44 @@ before approving any promotion. Keep generated locales and other changes out of
 release merges. If the contents change, stop and investigate. The publishing workflow
 compares the entire tree again on testing and production.
 
+### Editing a changelog
+
+1. **Release - Create Version** creates a GitHub draft for a real beta or stable
+   version. Both optional checkboxes default to off. A version dry run skips draft
+   creation, AI generation, tag changes and notifications.
+2. **Generate a developer changelog with AI** asks Copilot to propose concise
+   developer-facing bullets in place of GitHub's generated notes. Wait for this job
+   before editing. The comparison uses the preceding beta tag of the same version
+   if available. A first beta and a stable release compare against the previous
+   stable tag. Alpha tags are ignored.
+3. Edit the Markdown directly in the linked GitHub draft. You can replace it
+   completely. Keep the tag and release type unchanged. Use **Release - Slack
+   Notifications** with `slack-preview` and the exact tag to see the result in
+   the Slack test channel. A preview sends a real test message.
+4. For a selected beta or stable release, publish the reviewed GitHub notes
+   before merging the npm promotion. Slack reads the published body after
+   npm verification. It adds installation instructions and links.
+
+**Release - Generate Changelog** on develop previews the proposed text for a
+specific beta or stable tag in the Actions summary. This also works for historical
+tags without a GitHub Release. Disable `dry-run` only to intentionally replace
+an existing draft. The workflow refuses to update published releases and checks
+for changes to the draft and tag before saving. If AI generation fails, edit the
+draft yourself or rerun the generator for the same tag.
+
+The workflow uses the organization secret `COPILOT_GITHUB_TOKEN`. Edit
+`.github/workflows/generate-changelog.md` and run `gh aw compile generate-changelog`
+to refresh its checked-in lock file.
+
 ### Beta promotion
+
+Select **Announce this beta in Slack** when preparing a beta to record
+`Announce-Beta: true` on its annotated tag. Publish the draft as a **prerelease**
+with nonempty notes before promoting it to testing. If you skip this step for a
+selected beta, publication stops before npm upload. Publish the reviewed notes
+and rerun the failed jobs. Other betas can keep their draft private and proceed
+without a testing-channel post. Beta drafts do not block stable releases.
+
 
 Promote the exact tagged commit into `testing` with a merge commit. A maintenance
 merge with a stable package version skips npm publication. Only a tagged
@@ -77,8 +114,9 @@ which jobs succeeded, failed or were skipped. The dashboard job links to its
 exact run in the private platform repository and waits for its result.
 
 - **Alpha** sends one availability link without a changelog to `#testing-homey-developer-platform`.
-- **Beta** updates the dashboard. For a selected beta, use **Release - Slack Notifications**
-  on develop with the explicit tag and notes describing what changed and what to test.
+- **Beta** updates the dashboard. Selected betas also post the published GitHub
+  prerelease notes. Use `slack-resend` with the exact tag to send the current
+  npm beta manually after publishing its GitHub prerelease.
 - **Stable** posts the changelog from the published GitHub Release.
 
 `slack-preview` sends a real message to the development Slack test channel.

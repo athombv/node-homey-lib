@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   promote:
+    if: github.event_name != 'release' || !github.event.release.prerelease
     name: Promote master to production
     runs-on: ubuntu-latest
     env:

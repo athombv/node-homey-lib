@@ -27,7 +27,6 @@ export function render(release, { isPreview = false, actor = 'homey-bot' } = {})
   }
 
   const legacyPreview = isPreview && release.legacyPreview === true;
-  const sourceLink = isPrerelease || legacyPreview;
   let attribution = isPrerelease ? 'Announced by' : 'Published by';
   if (legacyPreview) attribution = 'Previewed by';
   const user = isPrerelease ? actor : release.author?.login || actor;
@@ -38,7 +37,7 @@ export function render(release, { isPreview = false, actor = 'homey-bot' } = {})
     : 'No release notes were provided.';
   const githubNotes = release.body?.trim() || fallback;
   const slackNotes = githubNotes.replace(/^\*\*Full Changelog\*\*:/m, '**Full diff**:');
-  const notes = truncateMarkdown(slackNotes, release.url, { isPrerelease });
+  const notes = truncateMarkdown(slackNotes, release.url);
   const title = `Homey Lib v${packageVersion}`;
   const outcome = isPrerelease ? 'published to npm' : 'released';
   const heading = isPreview ? `🧪 Preview: ${title}` : `🚀 ${title} ${outcome}`;
@@ -84,7 +83,7 @@ export function render(release, { isPreview = false, actor = 'homey-bot' } = {})
         elements: [
           {
             type: 'button',
-            text: { type: 'plain_text', text: sourceLink ? 'Source tag' : 'GitHub Release' },
+            text: { type: 'plain_text', text: legacyPreview ? 'Source tag' : 'GitHub Release' },
             url: release.url,
           },
           {
@@ -98,14 +97,13 @@ export function render(release, { isPreview = false, actor = 'homey-bot' } = {})
   };
 }
 
-function truncateMarkdown(markdown, releaseUrl, { isPrerelease }) {
+function truncateMarkdown(markdown, releaseUrl) {
   const maxMarkdownLength = 11_500;
   if (markdown.length <= maxMarkdownLength) {
     return markdown;
   }
 
-  const link = isPrerelease ? 'View the source tag' : 'View the complete release notes';
-  const suffix = `\n\n_[Changelog truncated. ${link}](${releaseUrl})._`;
+  const suffix = `\n\n_[Changelog truncated. View the complete release notes](${releaseUrl})._`;
   const maxContentLength = maxMarkdownLength - suffix.length;
   let splitAt = markdown.lastIndexOf('\n', maxContentLength);
   if (splitAt < maxContentLength / 2) {
