@@ -56,6 +56,11 @@ export function draftPayload(range, notes) {
   };
 }
 
+// GitHub can rotate the temporary untagged URL whenever a draft is edited.
+function releasesUrl(tag) {
+  return `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/releases#release-${tag}`;
+}
+
 function createDraft(range) {
   const notes = api('releases/generate-notes', 'POST', {
     tag_name: range.tag,
@@ -63,7 +68,7 @@ function createDraft(range) {
   });
   const draft = api('releases', 'POST', draftPayload(range, notes.body));
   const result = [
-    `url=${draft.html_url}`,
+    `url=${releasesUrl(range.tag)}`,
     `draft_id=${draft.id}`,
     `body_hash=${digest(draft.body)}`,
   ];
@@ -149,8 +154,9 @@ function saveProposal(tag, preview) {
   const sha = api(`commits/${tag}`).sha;
   const release = api(path);
   checkUnchanged(context, release, sha);
-  api(path, 'PATCH', { tag_name: tag, body });
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n[Review draft](${release.html_url})\n`);
+
+  const updated = api(path, 'PATCH', { tag_name: tag, body });
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n[Review draft](${updated.html_url}) · [GitHub Releases](${releasesUrl(tag)})\n`);
 }
 
 if (import.meta.main) {
