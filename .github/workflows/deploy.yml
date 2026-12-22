@@ -1,4 +1,4 @@
-name: Release - Create Version
+name: 📦 Release - Create Version
 
 on:
   workflow_dispatch:
@@ -73,7 +73,7 @@ jobs:
             exit 1
           fi
           if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
-            echo "::error::Select develop to create a release. For other branches run Development - Build Branch."
+            echo "::error::Select develop to create a release. For other branches run 🛠️ Development - Build Branch."
             exit 1
           fi
 
