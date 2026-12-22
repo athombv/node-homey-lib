@@ -1,4 +1,4 @@
-name: Release - Slack Notifications
+name: 📦 Release - Slack Notifications
 
 on:
   workflow_dispatch:

@@ -25,7 +25,7 @@ use the branch build below.
 
 ## Testing a branch build
 
-In GitHub Actions, choose **Development - Build Branch**, select the branch and click **Run workflow**.
+In GitHub Actions, choose **🛠️ Development - Build Branch**, select the branch and click **Run workflow**.
 The branch must contain the workflow and its local validation action. The build runs lint and tests on
 Node.js 24, generates the schemas, TypeScript declarations and webpack bundle, then checks the npm tarball.
 

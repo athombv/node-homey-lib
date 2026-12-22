@@ -1,4 +1,4 @@
-name: Prepare beta or stable version
+name: 📦 Release - Prepare Beta or Stable Version
 
 on:
   workflow_call:

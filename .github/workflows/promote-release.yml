@@ -1,4 +1,4 @@
-name: Release - Promote to Production
+name: 📦 Release - Promote to Production
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: Slack - Refresh Developer Platform dashboard
+name: 💬 Slack - Refresh Developer Platform Dashboard
 
 on:
   workflow_dispatch:

@@ -1,5 +1,5 @@
 ---
-name: Release - Generate Changelog
+name: 📦 Release - Generate Changelog
 description: Propose Homey Lib changelog bullets for review on a beta or stable GitHub draft.
 on:
   workflow_call:

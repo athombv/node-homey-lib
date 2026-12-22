@@ -1,8 +1,8 @@
 # Homey Lib release checks
 
-In Actions choose **Release - Create Version** on `develop`.
+In Actions choose **📦 Release - Create Version** on `develop`.
 Keep **dry_run** enabled for the first run. Verify the selected commit and package before disabling it.
-Use **Development - Build Branch** for an installable artifact from a feature branch.
+Use **🛠️ Development - Build Branch** for an installable artifact from a feature branch.
 
 - Choose `alpha`, `beta` or `stable`. Automatic selection uses the next patch or continues
   the current prerelease core. Choose a bump or an exact version to override it.
@@ -35,7 +35,7 @@ compares the entire tree again on testing and production.
 
 ### Editing a changelog
 
-1. **Release - Create Version** creates a GitHub draft for a real beta or stable
+1. **📦 Release - Create Version** creates a GitHub draft for a real beta or stable
    version. Both optional checkboxes default to off. A version dry run skips draft
    creation, AI generation, tag changes and notifications.
 2. **Generate a developer changelog with AI** asks Copilot to propose concise
@@ -44,14 +44,14 @@ compares the entire tree again on testing and production.
    if available. A first beta and a stable release compare against the previous
    stable tag. Alpha tags are ignored.
 3. Edit the Markdown directly in the linked GitHub draft. You can replace it
-   completely. Keep the tag and release type unchanged. Use **Release - Slack
-   Notifications** with `slack-preview` and the exact tag to see the result in
-   the Slack test channel. A preview sends a real test message.
+   completely. Keep the tag and release type unchanged. Use
+   **📦 Release - Slack Notifications** with `slack-preview` and the exact tag
+   to see the result in the Slack test channel. A preview sends a real test message.
 4. For a selected beta or stable release, publish the reviewed GitHub notes
    before merging the npm promotion. Slack reads the published body after
    npm verification. It adds installation instructions and links.
 
-**Release - Generate Changelog** on develop previews the proposed text for a
+**📦 Release - Generate Changelog** on develop previews the proposed text for a
 specific beta or stable tag in the Actions summary. This also works for historical
 tags without a GitHub Release. Disable `dry-run` only to intentionally replace
 an existing draft. The workflow refuses to update published releases and checks
@@ -80,12 +80,13 @@ merge with a stable package version skips npm publication. Only a tagged
 
 1. Review the draft notes and the PR from `release/vX.Y.Z` to `master`. Keep the
    release branch at the tagged commit, even if develop moves on.
-2. On Node 24, **CI - Test** compares both the PR source and GitHub's proposed
+2. On Node 24, **✅ CI - Test** compares both the PR source and GitHub's proposed
    merge with the tag. This also applies to direct develop-to-master promotions.
    If a check fails, investigate the difference before proceeding. Never move a
    published tag to resolve a conflict.
-3. Merge to `master` and publish the reviewed GitHub Release. **Release - Promote
-   to Production** opens the production PR when master matches the stable tag.
+3. Merge to `master` and publish the reviewed GitHub Release.
+   **📦 Release - Promote to Production** opens the production PR when master
+   matches the stable tag.
    CI accepts only `master` as its source and verifies both trees again.
 4. Merging to `production` publishes the verified tarball. The eight dependent
    repositories receive `update-homey-lib` only after npm latest resolves to
@@ -126,5 +127,5 @@ the default preview links to its source and labels the missing release notes.
 Stable resends always require a published GitHub Release.
 For a local preview with no Slack traffic use
 `node .github/slack/release.mjs < .github/slack/fixtures/standard.json`.
-Retry a failed dashboard refresh with **Slack - Refresh Developer Platform dashboard**
+Retry a failed dashboard refresh with **💬 Slack - Refresh Developer Platform Dashboard**
 on develop. Neither recovery workflow republishes the package.

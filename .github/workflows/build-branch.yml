@@ -1,4 +1,4 @@
-name: Development - Build Branch
+name: 🛠️ Development - Build Branch
 
 on:
   workflow_dispatch:
