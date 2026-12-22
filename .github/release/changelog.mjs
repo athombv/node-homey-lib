@@ -28,19 +28,41 @@ export function releaseRange(tag, cwd = process.cwd()) {
     throw new Error('Release tag does not match the Homey Lib manifest.');
   }
 
-  // The legacy stable baseline and the first beta have tags but no GitHub Releases.
+  // Production may have shipped from a separate branch. Preserve its tag for later previews.
+  const baseline = git(
+    ['for-each-ref', '--format=%(contents:trailers:key=Stable-Base,valueonly)', `refs/tags/${tag}`],
+    cwd,
+  );
   const beta = match[4] !== undefined;
   const core = tag.split('-')[0];
+
+  if (
+    baseline &&
+    (!tagPattern.test(baseline) ||
+      baseline.includes('-') ||
+      baseline.localeCompare(core, 'en', { numeric: true }) >= 0)
+  ) {
+    throw new Error('Invalid production baseline on release tag.');
+  }
+
   const tags = git(['tag', '--merged', sha, '--sort=-version:refname', '--list', 'v*'], cwd);
-  const previous = tags.split('\n').find((candidate) => {
-    const parts = tagPattern.exec(candidate);
-    if (!parts || candidate === tag) return false;
-    if (parts[4] !== undefined) {
-      return beta && candidate.startsWith(`${core}-beta.`) && BigInt(parts[4]) < BigInt(match[4]);
-    }
-    return candidate.localeCompare(core, 'en', { numeric: true }) < 0;
-  });
-  if (!previous) throw new Error(`No earlier release tag in the history of ${tag}.`);
+  const previous =
+    tags.split('\n').find((candidate) => {
+      const parts = tagPattern.exec(candidate);
+      if (!parts || candidate === tag) {
+        return false;
+      }
+
+      if (parts[4] !== undefined) {
+        return beta && candidate.startsWith(`${core}-beta.`) && BigInt(parts[4]) < BigInt(match[4]);
+      }
+
+      return !baseline && candidate.localeCompare(core, 'en', { numeric: true }) < 0;
+    }) || baseline;
+
+  if (!previous) {
+    throw new Error(`No earlier release tag in the history of ${tag}.`);
+  }
 
   const base = git(['rev-parse', '--verify', `refs/tags/${previous}^{commit}`], cwd);
   return { tag, sha, previous, base, beta };

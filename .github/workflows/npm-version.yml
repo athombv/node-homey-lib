@@ -71,11 +71,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The last pre-migration tag predates GitHub Releases. Only that exact commit is exempt.
-          if [ "$CURRENT_TAG" != v2.56.0 ] || [ "$(git rev-parse "$CURRENT_TAG^{commit}")" != ec21a238ec4921dba13a34142bf13215865400c0 ]; then
-            gh release view "$CURRENT_TAG" --json isDraft,isPrerelease,publishedAt,tagName |
-              jq -e --arg tag "$CURRENT_TAG" '.tagName == $tag and .isDraft == false and .isPrerelease == false and (.publishedAt | length > 0)'
-          fi
+          gh release view "$CURRENT_TAG" --json isDraft,isPrerelease,publishedAt,tagName |
+            jq -e --arg tag "$CURRENT_TAG" '.tagName == $tag and .isDraft == false and .isPrerelease == false and (.publishedAt | length > 0)'
 
           # Unannounced betas can retain a private draft indefinitely.
           DRAFT_TAGS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '
@@ -139,6 +136,7 @@ jobs:
         env:
           CHANNEL: ${{ inputs.channel }}
           ANNOUNCE_BETA: ${{ inputs.announce_beta }}
+          STABLE_BASE: v${{ steps.version.outputs.baseline }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
@@ -147,11 +145,11 @@ jobs:
           git config --local user.name "Homey Github Actions Bot"
 
           git commit --only --allow-empty -m "chore(release): $RELEASE_TAG" -- package.json package-lock.json
-          tag_args=(--annotate "$RELEASE_TAG" --message "chore(release): $RELEASE_TAG")
+          trailers="Stable-Base: $STABLE_BASE"
           if [[ "$CHANNEL" == beta && "$ANNOUNCE_BETA" == true ]]; then
-            tag_args+=(--message 'Announce-Beta: true')
+            trailers+=$'\nAnnounce-Beta: true'
           fi
-          git tag "${tag_args[@]}"
+          git tag --annotate "$RELEASE_TAG" --message "chore(release): $RELEASE_TAG" --message "$trailers"
 
           if [ "$CHANNEL" = stable ]; then
             # The empty lease requires a new promotion branch, even for a fast-forward.

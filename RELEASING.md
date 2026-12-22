@@ -1,4 +1,4 @@
-# Homey Lib release checks
+# Releasing Homey Lib
 
 In Actions choose **📦 Release - Create Version** on `develop`.
 Keep **dry_run** enabled for the first run. Verify the selected commit and package before disabling it.
@@ -11,16 +11,13 @@ Use **🛠️ Development - Build Branch** for an installable artifact from a fe
 - Stable preparation checks production against its tag, npm latest and pending promotions.
   The read-only preview stops on visible stable drafts, but GitHub can hide draft releases from
   tokens without push access. Confirm there are no pending stable drafts before a live release.
-  The final legacy tag `v2.56.0` predates GitHub Releases. Its original commit
-  alone is exempt from the published GitHub Release requirement.
 
 Run `node --test .github/release/test/*.test.mjs` with Node 24 after `npm ci`.
 
 ## Release from develop
 
-The entry point stays in `deploy.yml` for npm trusted publishing. Select **develop**.
-Older refs can still contain the former live Deploy action. Check the workflow on
-the selected ref before running it. During migration, freeze legacy production pushes.
+The npm trusted publisher uses `deploy.yml`. Select `develop` for new versions.
+Use the separate branch build workflow for feature branches.
 
 | Channel | With dry run disabled | Publication |
 |---|---|---|
@@ -40,9 +37,11 @@ compares the entire tree again on testing and production.
    creation, AI generation, tag changes and notifications.
 2. **Generate a developer changelog with AI** asks Copilot to propose concise
    developer-facing bullets in place of GitHub's generated notes. Wait for this job
-   before editing. The comparison uses the preceding beta tag of the same version
-   if available. A first beta and a stable release compare against the previous
-   stable tag. Alpha tags are ignored.
+   before editing. New beta and stable tags record the production tag as `Stable-Base`.
+   Later betas compare against the preceding beta of the same version. First betas
+   and stable releases use the recorded production tag, even when it shipped from
+   a different branch. Older tags without this metadata fall back to the previous
+   stable tag in their history. Alpha tags are ignored.
 3. Edit the Markdown directly in the linked GitHub draft. You can replace it
    completely. Keep the tag and release type unchanged. Use
    **📦 Release - Slack Notifications** with `slack-preview` and the exact tag
@@ -70,7 +69,6 @@ with nonempty notes before promoting it to testing. If you skip this step for a
 selected beta, publication stops before npm upload. Publish the reviewed notes
 and rerun the failed jobs. Other betas can keep their draft private and proceed
 without a testing-channel post. Beta drafts do not block stable releases.
-
 
 Promote the exact tagged commit into `testing` with a merge commit. A maintenance
 merge with a stable package version skips npm publication. Only a tagged
@@ -121,8 +119,8 @@ exact run in the private platform repository and waits for its result.
 - **Stable** posts the changelog from the published GitHub Release.
 
 `slack-preview` sends a real message to the development Slack test channel.
-While production and the legacy `v2.56.0` tag still point to the original commit,
-the default preview links to its source and labels the missing release notes.
+Without an explicit tag it previews the production version. Stable and beta
+previews require a GitHub Release and can use an editable draft.
 `slack-resend` sends to the testing channel after verifying npm and Git.
 Stable resends always require a published GitHub Release.
 For a local preview with no Slack traffic use
