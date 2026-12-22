@@ -1,0 +1,52 @@
+name: Validate and pack Homey Lib
+description: Generate schemas, types and a fresh browser bundle, then verify the tarball and staged Pages files.
+outputs:
+  path:
+    description: Absolute path to the verified tarball
+    value: ${{ steps.pack.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - name: Generate schemas and declarations
+      shell: bash
+      run: |
+        npm run schema:generate
+        # The Anthropic SDK references missing undici-types paths. Check the packed declarations separately.
+        npm run types:generate -- --skipLibCheck
+        npm run schema:copy
+    - name: Build the Pages site
+      id: pages
+      uses: ./.github/actions/build-pages
+    - name: Pack the staged bundle and verify the installed library
+      id: pack
+      shell: bash
+      env:
+        PAGES_PATH: ${{ steps.pages.outputs.path }}
+      run: |
+        mkdir -p webpack
+        cp "$PAGES_PATH/webpack/index.js" "$PAGES_PATH/webpack/index.js.LICENSE.txt" webpack/
+        filename="$(npm pack --silent --ignore-scripts --pack-destination "$RUNNER_TEMP")"
+        tarball="$RUNNER_TEMP/$filename"
+        checkout="$PWD"
+        version="$(node -p "require('./package.json').version")"
+
+        # Resolve dependencies and ambient types just as a clean consumer would.
+        unset NODE_PATH
+        fixture="$(mktemp -d)"
+        cd "$fixture"
+        echo '{"private":true}' > package.json
+        npm install --ignore-scripts --no-save --audit=false --fund=false "$tarball"
+        package=node_modules/homey-lib
+        jq -e --arg version "$version" \
+          '.name == "homey-lib" and .version == $version and .types == "types/index.d.ts"' "$package/package.json"
+        cmp "$checkout/assets/app/schema.d.ts" "$package/types/assets/app/schema.d.ts"
+        cmp "$checkout/assets/capability/schema.d.ts" "$package/types/assets/capability/schema.d.ts"
+        # The package regenerates declarations above. Pages serves the tracked assets.
+        diff -qr --exclude='*.d.ts' "$PAGES_PATH/assets" "$package/assets"
+        cmp "$PAGES_PATH/webpack/index.js" "$package/webpack/index.js"
+        cmp "$PAGES_PATH/webpack/index.js.LICENSE.txt" "$package/webpack/index.js.LICENSE.txt"
+
+        cp "$GITHUB_ACTION_PATH/consumer.ts" consumer.ts
+        "$checkout/node_modules/.bin/tsc" --noEmit --strict --target es2020 --module commonjs consumer.ts
+        node "$GITHUB_ACTION_PATH/verify-bundle.js" "$PAGES_PATH/webpack/index.js"
+        echo "path=$tarball" >> "$GITHUB_OUTPUT"

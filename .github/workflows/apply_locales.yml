@@ -1,4 +1,4 @@
-name: Apply Locales
+name: 🌍 Localization - Apply Locales
 
 # About this workflow:
 # It is triggered on created pull_requests with changes in the "generated_locales" folder. It will apply the locale files from the "generated_locales" folder and commit the changes to the repository.

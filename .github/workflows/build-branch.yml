@@ -1,0 +1,36 @@
+name: 🛠️ Development - Build Branch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a branch
+        run: test "$GITHUB_REF_TYPE" = branch
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --audit=false
+      - name: Identify branch build
+        run: |
+          CORE="$(node -p "require('./package.json').version.split('-')[0]")"
+          npm version "$CORE-branch.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --no-git-tag-version --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - name: Build and verify the npm package
+        id: package
+        uses: ./.github/actions/validate-release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: branch-${{ github.sha }}
+          path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error
