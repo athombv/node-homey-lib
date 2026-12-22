@@ -34,13 +34,13 @@ if (dryRun) {
 } else if (preparing) {
   outcome = 'Version committed and tagged. npm publication awaits promotion.';
   if (distTag === 'beta') {
-    const draft = `[draft prerelease](${process.env.RELEASE_URL})`;
+    const draft = `[draft prerelease on GitHub Releases](${process.env.RELEASE_URL})`;
     const review = process.env.ANNOUNCE_BETA === 'true'
       ? `Review and publish the ${draft} as a prerelease for Slack.`
       : `The ${draft} is editable. No testing channel announcement was requested.`;
     next = `${review} Promote the exact contents of \`${tag}\` to \`testing\` to publish the beta on npm.`;
   } else {
-    next = `Review the [draft release](${process.env.RELEASE_URL}) and the [promotion PR](${process.env.PROMOTION_URL}) before promoting to production.`;
+    next = `Review the [draft on GitHub Releases](${process.env.RELEASE_URL}) and the [promotion PR](${process.env.PROMOTION_URL}) before promoting to production.`;
   }
 } else {
   if (PUBLISH_NEEDED === 'true') {

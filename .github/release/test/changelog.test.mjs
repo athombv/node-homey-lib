@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { checkUnchanged, draftContext, draftPayload, proposedNotes, releaseRange } from '../changelog.mjs';
 import { announcePromotion } from '../promoted-release.mjs';
@@ -29,6 +30,52 @@ function history(t) {
   git('config', 'user.email', 'test@example.com');
   return { cwd, git, tag };
 }
+
+test('draft edits keep the tag and link to the new review URL', (t) => {
+  const { cwd, tag } = history(t);
+  tag('1.0.0');
+  tag('1.0.1');
+  const range = releaseRange('v1.0.1', cwd);
+  const draft = { ...draftPayload(range, 'Original'), id: 12, html_url: 'https://example.com/untagged-old' };
+  const context = draftContext(range, draft, { preview: false });
+  const body = '- Improved validation.';
+  const script = fileURLToPath(new URL('../changelog.mjs', import.meta.url));
+  const env = {
+    PATH: `${cwd}:${process.env.PATH}`,
+    GITHUB_REF: 'refs/heads/develop',
+    GITHUB_REPOSITORY: 'owner/repo',
+    GITHUB_SERVER_URL: 'https://example.com',
+    GITHUB_OUTPUT: join(cwd, 'outputs'),
+    GITHUB_STEP_SUMMARY: join(cwd, 'summary'),
+    GH_AW_AGENT_OUTPUT: join(cwd, 'proposal'),
+    RELEASE_TAG: range.tag,
+    DRY_RUN: 'false',
+  };
+  writeFileSync(join(cwd, 'release-context.json'), JSON.stringify(context));
+  writeFileSync(env.GH_AW_AGENT_OUTPUT, JSON.stringify({ items: [{ type: 'save_draft_notes', body }] }));
+  writeFileSync(join(cwd, 'gh'), `#!/bin/sh
+if [ "$4" = POST ]; then cat > /dev/null; fi
+case "$4 $2" in
+  "POST "*/generate-notes) echo '{"body":"Original"}' ;;
+  "POST "*/releases|"GET "*/releases/12) echo '${JSON.stringify(draft)}' ;;
+  "GET "*/commits/v1.0.1) echo '{"sha":"${range.sha}"}' ;;
+  "PATCH "*/releases/12) cat > patch; echo '{"html_url":"https://example.com/untagged-new"}' ;;
+  *) exit 1 ;;
+esac
+`, { mode: 0o755 });
+
+  execFileSync(process.execPath, [script, 'create'], { cwd, env });
+  execFileSync(process.execPath, [script, 'save'], { cwd, env });
+
+  const outputs = readFileSync(env.GITHUB_OUTPUT, 'utf8');
+  const summary = readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8');
+  const releases = 'https://example.com/owner/repo/releases#release-v1.0.1';
+  assert.ok(outputs.includes(`url=${releases}\n`));
+  assert.deepEqual(JSON.parse(readFileSync(join(cwd, 'patch'), 'utf8')), { tag_name: range.tag, body });
+  assert.ok(summary.includes('[Review draft](https://example.com/untagged-new)'));
+  assert.ok(summary.includes(releases));
+  assert.doesNotMatch(outputs + summary, /untagged-old/);
+});
 
 test('first beta uses stable, later beta uses its predecessor and stable covers all beta changes', (t) => {
   const { cwd, tag, git } = history(t);

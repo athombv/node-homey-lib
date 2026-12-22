@@ -184,7 +184,7 @@ jobs:
             --base master \
             --head "release/$RELEASE_TAG" \
             --title "Release $RELEASE_TAG" \
-            --body "Promotes the exact contents of $RELEASE_TAG to master. Review and publish the draft GitHub Release before promoting master to production: $RELEASE_URL")"
+            --body "Promotes the exact contents of $RELEASE_TAG to master. Review and publish the $RELEASE_TAG draft on [GitHub Releases]($RELEASE_URL) before promoting master to production.")"
           echo "url=$PR_URL" >> "$GITHUB_OUTPUT"
 
       - name: Summarize version
