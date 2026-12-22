@@ -581,11 +581,20 @@ export interface FlowCard {
         title?: I18NObject;
         name: string;
         type: "dropdown";
-        values: {
-          id: string;
-          title?: I18NObject;
-          [k: string]: unknown;
-        }[];
+        values: (
+          | {
+              id: string;
+              title: I18NObject;
+              label?: I18NObject;
+              [k: string]: unknown;
+            }
+          | {
+              id: string;
+              title?: I18NObject;
+              label: I18NObject;
+              [k: string]: unknown;
+            }
+        )[];
         [k: string]: unknown;
       }
     | {

@@ -1,0 +1,76 @@
+name: 📦 Release - Slack Notifications
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        description: Preview in development-slack-test or send an announcement to testing-homey-developer-platform
+        required: true
+        default: slack-preview
+        options:
+          - slack-preview
+          - slack-resend
+      release_tag:
+        type: string
+        description: Git tag (default production, specify vX.Y.Z-alpha.N or vX.Y.Z-beta.N for a prerelease)
+        required: false
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/develop'
+    # GitHub requires push access to see draft releases in a preview.
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Select announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.operation }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: node .github/slack/announcement.mjs > "$RUNNER_TEMP/announcement.json"
+      - name: Render Slack message
+        env:
+          OPERATION: ${{ inputs.operation }}
+          SLACK_TEST_CHANNEL_ID: ${{ vars.SLACK_DEVELOPMENT_SLACK_TEST_CHANNEL_ID }}
+          SLACK_PRODUCTION_CHANNEL_ID: ${{ vars.SLACK_TESTING_HOMEY_DEVELOPER_PLATFORM_CHANNEL_ID }}
+        run: |
+          set -euo pipefail
+          case "$OPERATION" in
+            slack-preview)
+              export SLACK_IS_PREVIEW=true
+              channel="${SLACK_TEST_CHANNEL_ID:?Missing Slack preview channel}"
+              ;;
+            slack-resend)
+              export SLACK_IS_PREVIEW=false
+              channel="${SLACK_PRODUCTION_CHANNEL_ID:?Missing Slack announcement channel}"
+              ;;
+            *) exit 1 ;;
+          esac
+
+          if [[ "$channel" =~ ^[[:space:]]*([CG][A-Z0-9]+)[[:space:]]*$ ]]; then
+            channel="${BASH_REMATCH[1]}"
+          else
+            echo "::error::Expected a Slack channel ID."
+            exit 1
+          fi
+
+          node .github/slack/release.mjs < "$RUNNER_TEMP/announcement.json" |
+            jq -e --arg channel "$channel" '.channel = $channel' > "$RUNNER_TEMP/slack-release-notification.json"
+      - name: Send Slack release notification
+        uses: slackapi/slack-github-action@v4.0.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_HOMEY_GITHUB_APP }}
+          payload-file-path: ${{ runner.temp }}/slack-release-notification.json

@@ -541,16 +541,26 @@
                   "values": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "required": ["id"],
-                      "properties": {
-                        "id": {
-                          "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": ["id", "title"],
+                          "properties": {
+                            "id": { "type": "string" },
+                            "title": { "$ref": "#/definitions/i18nObject" },
+                            "label": { "$ref": "#/definitions/i18nObject" }
+                          }
                         },
-                        "title": {
-                          "$ref": "#/definitions/i18nObject"
+                        {
+                          "type": "object",
+                          "required": ["id", "label"],
+                          "properties": {
+                            "id": { "type": "string" },
+                            "title": { "$ref": "#/definitions/i18nObject" },
+                            "label": { "$ref": "#/definitions/i18nObject" }
+                          }
                         }
-                      }
+                      ]
                     }
                   }
                 }
