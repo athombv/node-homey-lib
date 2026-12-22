@@ -168,3 +168,34 @@ test('automatic Slack delivery requires published notes for the exact tag and ch
     }, /published stable/);
   }
 });
+
+test('use the recorded production tag even if it shipped on a separate branch', (t) => {
+  const { cwd, git, tag } = history(t);
+
+  tag('1.0.0');
+  git('switch', '-c', 'production');
+  tag('1.0.1');
+  git('switch', 'develop');
+  tag('1.1.0-beta.0', '--message', 'Stable-Base: v1.0.1');
+  tag('1.1.0-beta.1', '--message', 'Stable-Base: v1.0.1\nAnnounce-Beta: true');
+  tag('1.1.0', '--message', 'Stable-Base: v1.0.1');
+
+  assert.equal(releaseRange('v1.1.0-beta.0', cwd).previous, 'v1.0.1');
+  assert.equal(releaseRange('v1.1.0-beta.1', cwd).previous, 'v1.1.0-beta.0');
+  assert.equal(announcePromotion('beta', '1.1.0-beta.1', cwd), true);
+  assert.equal(releaseRange('v1.1.0', cwd).previous, 'v1.0.1');
+});
+
+test('rejects invalid stable baselines before computing the changelog', (t) => {
+  const { cwd, tag } = history(t);
+  tag('1.0.0');
+  tag('1.0.1', '--message', 'Stable-Base: v1.0.0-beta.0');
+  tag('1.0.2', '--message', 'Stable-Base: v1.0.2');
+  tag('1.0.3', '--message', 'Stable-Base: v2.0.0');
+
+  for (const version of ['v1.0.1', 'v1.0.2', 'v1.0.3']) {
+    assert.throws(() => {
+      releaseRange(version, cwd);
+    }, /Invalid production baseline/);
+  }
+});
