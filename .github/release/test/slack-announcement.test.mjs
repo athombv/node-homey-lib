@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { selectAnnouncement } from '../../slack/announcement.mjs';
-import { render } from '../../slack/release.mjs';
 
 function fixture(t, name = 'example') {
   const cwd = mkdtempSync(join(tmpdir(), 'homey-announcement-'));
@@ -152,38 +151,17 @@ test('alpha resend requires the current npm alpha tag', async (t) => {
   assert.deepEqual(await select(), preview);
 });
 
-test('only previews of the verified legacy baseline can use the source tag', async (t) => {
+test('stable previews and resends require a GitHub Release even for the old production tag', async (t) => {
   const { tag, git, env, select, publish } = fixture(t, 'homey-lib');
   tag('2.56.0');
   git('update-ref', 'refs/remotes/origin/production', 'HEAD');
-
-  const legacy = 'ec21a238ec4921dba13a34142bf13215865400c0';
-  const commits = {
-    'refs/remotes/origin/production': legacy,
-    'refs/tags/v2.56.0': legacy,
-  };
   const options = {
-    resolveCommit(ref) {
-      return commits[ref];
-    },
     readRelease() {
       throw new Error('No GitHub Release');
     },
   };
 
-  const preview = await select(options);
-  assert.equal(preview.url, 'https://github.com/example/repo/tree/v2.56.0');
-  const message = render(preview, { isPreview: true });
-  assert.match(message.text, /^\[TEST\]/);
-  assert.match(message.blocks[1].elements[0].text, /Previewed by/);
-  assert.match(message.blocks[3].text, /No release notes/);
-  assert.equal(message.blocks[6].elements[0].text.text, 'Source tag');
-
-  for (const ref of Object.keys(commits)) {
-    commits[ref] = 'different';
-    await assert.rejects(select(options), /No GitHub Release/);
-    commits[ref] = legacy;
-  }
+  await assert.rejects(select(options), /No GitHub Release/);
 
   env.OPERATION = 'slack-resend';
   publish('latest', '2.56.0');

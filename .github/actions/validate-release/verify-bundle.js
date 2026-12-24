@@ -57,11 +57,7 @@ for (const [name, entry] of Object.entries(entries)) {
   assert.deepEqual(Object.keys(entry).sort(), Object.keys(lib).sort(), `${name} exports`);
 
   for (const [key, value] of Object.entries(lib)) {
-    // Webpack deliberately strips the server-only reviewer.
-    const nodeOnly = key === 'AIReviewer' || key === 'AIReviewerEnums';
-    const expectedType = nodeOnly ? 'undefined' : typeof value;
-
-    assert.equal(typeof entry[key], expectedType, `${name}.${key}`);
+    assert.equal(typeof entry[key], typeof value, `${name}.${key}`);
   }
 
   compareDefinitions(`${name} device classes`, entry.getDeviceClasses(), lib.getDeviceClasses());
