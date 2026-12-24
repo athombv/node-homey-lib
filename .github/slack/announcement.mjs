@@ -7,7 +7,6 @@ import { listReleases } from '../release/changelog.mjs';
 const tagPattern =
   /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(alpha|beta)\.(?:0|[1-9]\d*))?$/;
 const production = 'refs/remotes/origin/production';
-const legacyCommit = 'ec21a238ec4921dba13a34142bf13215865400c0';
 
 function viewRelease(repository, tagName) {
   const release = listReleases(repository).find((item) => {
@@ -73,9 +72,6 @@ export async function selectAnnouncement(
     cwd = process.cwd(),
     fetchRegistry = fetch,
     readRelease = viewRelease,
-    resolveCommit = (ref) => {
-      return execFileSync('git', ['rev-parse', `${ref}^{commit}`], { cwd, encoding: 'utf8' }).trim();
-    },
   } = {},
 ) {
   const { GITHUB_REF, GITHUB_REPOSITORY, OPERATION, RELEASE_TAG } = env;
@@ -113,22 +109,6 @@ export async function selectAnnouncement(
 
   if (!RELEASE_TAG && channel !== 'latest') {
     throw new Error('Production must contain a stable release.');
-  }
-
-  if (!resend && channel === 'latest') {
-    // The last legacy release has a production tag but no GitHub Release.
-    if (
-      tagName === 'v2.56.0' &&
-      resolveCommit(production) === legacyCommit &&
-      resolveCommit(`refs/tags/${tagName}`) === legacyCommit
-    ) {
-      return {
-        tagName,
-        url: `https://github.com/${GITHUB_REPOSITORY}/tree/${tagName}`,
-        body: 'This version predates GitHub Releases. No release notes are available.',
-        legacyPreview: true,
-      };
-    }
   }
 
   const version = tagName.slice(1);

@@ -11,8 +11,7 @@ runs:
       shell: bash
       run: |
         npm run schema:generate
-        # The Anthropic SDK references missing undici-types paths. Check the packed declarations separately.
-        npm run types:generate -- --skipLibCheck
+        npm run types:generate
         npm run schema:copy
     - name: Build the Pages site
       id: pages
