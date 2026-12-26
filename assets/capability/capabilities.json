@@ -24,6 +24,7 @@
   "measure_power",
   "measure_voltage",
   "measure_current",
+  "current_limit",
   "measure_luminance",
   "measure_ultraviolet",
   "measure_water",
