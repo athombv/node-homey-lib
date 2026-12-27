@@ -343,17 +343,25 @@ describe('HomeyLib.App#validate() base manifest', function() {
    * App Author
    */
 
-  it('`author` needs to be defined', async function() {
+  it('only requires `author` for publish and verified validation', async function() {
     const app = mockApp({
       ...baseAppManifest,
       author: undefined,
     });
 
-    await assertValidates(app, {
-      debug: /should have required property 'author'/i,
-      publish: /should have required property 'author'/i,
-      verified: /should have required property 'author'/i,
-    });
+    await app.validate({ level: 'debug' });
+
+    for (const level of ['publish', 'verified']) {
+      await assert.rejects(app.validate({ level }), error => {
+        assert.match(error.message, /should have required property 'author'/i);
+        assert.deepStrictEqual(error.diagnostics, [{
+          code: 'MANIFEST_SCHEMA',
+          path: 'author',
+          message: error.message,
+        }]);
+        return true;
+      });
+    }
   });
 
   it('`author.name` should be defined', async function() {
