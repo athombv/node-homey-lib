@@ -34,6 +34,26 @@ describe('HomeyLib.App validation diagnostics', function() {
     });
   });
 
+  it('distinguishes extra properties on the same driver, including keys with punctuation', async function() {
+    const app = mockApp({
+      ...baseAppManifest,
+      drivers: [{
+        ...baseDriverManifest,
+        images: { ...baseDriverManifest.images, larg: 'bad', 'other.key[2]': 'bad' },
+      }],
+    });
+
+    await assert.rejects(app.validate(), error => {
+      const paths = error.diagnostics.map(diagnostic => {
+        assert.strictEqual(diagnostic.driverId, 'test');
+        return diagnostic.path;
+      });
+
+      assert.deepStrictEqual(paths, ['drivers[0].images.larg', 'drivers[0].images["other.key[2]"]']);
+      return true;
+    });
+  });
+
   it('identifies the failing capability by its index', async function() {
     const app = mockApp({
       ...baseAppManifest,
