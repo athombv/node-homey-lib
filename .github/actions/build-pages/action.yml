@@ -1,0 +1,26 @@
+name: Build Homey Lib for GitHub Pages
+description: Stage the tracked site with a freshly built browser bundle and license.
+outputs:
+  path:
+    description: Absolute path to the staged site
+    value: ${{ steps.build.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - name: Stage site and build webpack
+      id: build
+      shell: bash
+      run: |
+        # Preserve existing URLs without copying installed dependencies or the tracked bundle.
+        pages="$(mktemp -d)"
+        git archive HEAD -- . ':!webpack' | tar -x -C "$pages"
+        npm run pack -- --output-path "$pages/webpack"
+
+        for file in index.js index.js.LICENSE.txt; do
+          if [[ ! -s "$pages/webpack/$file" ]]; then
+            echo "::error::Missing or empty webpack/$file"
+            exit 1
+          fi
+        done
+
+        echo "path=$pages" >> "$GITHUB_OUTPUT"

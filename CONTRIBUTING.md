@@ -8,6 +8,32 @@ Please join our [community slack](https://slack.athom.com), if you have not done
 We also have a [forum](https://forum.athom.com) for general discussions.
 
 
+## Using the browser or React Native build locally
+
+The npm package and branch build artifacts include the browser bundle and its license.
+When using a Git checkout or a local link, run these commands in the Homey Lib checkout
+before loading `homey-lib/webpack` or `homey-lib/react-native`.
+
+```sh
+npm ci
+npm run pack
+```
+
+Run `npm run pack` again after changing the source or assets, or switching branches.
+Git ignores the generated `webpack/` directory. For a test installation in another project,
+use the branch build below.
+
+## Testing a branch build
+
+In GitHub Actions, choose **🛠️ Development - Build Branch**, select the branch and click **Run workflow**.
+The branch must contain the workflow and its local validation action. The build runs lint and tests on
+Node.js 24, generates the schemas, TypeScript declarations and webpack bundle, then checks the npm tarball.
+
+Download the `branch-<commit SHA>` artifact from the completed run and unzip it. In a project that uses
+Homey Lib, install the extracted tarball with `npm install --no-save /path/to/homey-lib-<version>.tgz`.
+The version includes `-branch.<run ID>.<attempt>` so you can identify the build. The workflow leaves
+Git and npm releases unchanged.
+
 ## Before submitting a bug or feature request
 
 * **Have you actually read the error message**?

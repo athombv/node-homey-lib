@@ -1,0 +1,121 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Zoom position",
+    "nl": "Zoompositie",
+    "de": "Zoomposition",
+    "fr": "Position du zoom",
+    "it": "Posizione dello zoom",
+    "sv": "Zoomläge",
+    "no": "Zoomposisjon",
+    "es": "Posición del zoom",
+    "da": "Zoomposition",
+    "ru": "Положение зума",
+    "pl": "Pozycja zoomu",
+    "ko": "줌 위치",
+    "ar": "موضع التكبير"
+  },
+  "desc": {
+    "en": "The camera’s zoom position. 0% is the widest view, 100% the narrowest.",
+    "nl": "De zoompositie van de camera. 0% is het breedste beeld, 100% het smalste.",
+    "de": "Die Zoomposition der Kamera. 0 % ist der weiteste Blickwinkel, 100 % der engste.",
+    "fr": "La position du zoom de la caméra. 0 % est la vue la plus large, 100 % la plus étroite.",
+    "it": "La posizione dello zoom della telecamera. 0% è la vista più ampia, 100% la più stretta.",
+    "sv": "Kamerans zoomläge. 0 % är den bredaste vyn, 100 % den smalaste.",
+    "no": "Kameraets zoomposisjon. 0 % er den bredeste visningen, 100 % den smaleste.",
+    "es": "La posición del zoom de la cámara. 0% es la vista más amplia, 100% la más estrecha.",
+    "da": "Kameraets zoomposition. 0 % er den bredeste visning, 100 % den smalleste.",
+    "ru": "Положение зума камеры. 0% — самый широкий обзор, 100% — самый узкий.",
+    "pl": "Pozycja zoomu kamery. 0% to najszerszy widok, 100% najwęższy.",
+    "ko": "카메라의 줌 위치예요. 0%는 가장 넓은 화면, 100%는 가장 좁은 화면이에요.",
+    "ar": "موضع تكبير الكاميرا. 0% أوسع عرض، و100% أضيق عرض."
+  },
+  "min": 0,
+  "max": 1,
+  "step": 0.001,
+  "decimals": 3,
+  "units": {
+    "en": "%"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "zoom_set_changed",
+        "title": {
+          "en": "The zoom position changed",
+          "nl": "De zoompositie is veranderd",
+          "de": "Die Zoomposition wurde geändert",
+          "fr": "La position du zoom a changé",
+          "it": "La posizione dello zoom è cambiata",
+          "sv": "Zoomläget ändrades",
+          "no": "Zoomposisjonen ble endret",
+          "es": "La posición del zoom ha cambiado",
+          "da": "Zoompositionen ændrede sig",
+          "ru": "Положение зума изменено",
+          "pl": "Pozycja zoomu zmieniła się",
+          "ko": "줌 위치가 변경되면",
+          "ar": "تم تغيير موضع التكبير"
+        },
+        "tokens": [
+          {
+            "name": "zoom_set",
+            "type": "number",
+            "title": {
+              "en": "Position",
+              "nl": "Positie",
+              "de": "Position",
+              "fr": "Position",
+              "it": "Posizione",
+              "sv": "Position",
+              "no": "Posisjon",
+              "es": "Posición",
+              "da": "Position",
+              "ru": "Положение",
+              "pl": "Pozycja",
+              "ko": "위치",
+              "ar": "الموضع"
+            },
+            "example": 0.5
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "zoom_set",
+        "title": {
+          "en": "Set the zoom position to",
+          "nl": "Stel de zoompositie in op",
+          "de": "Stelle die Zoomposition auf",
+          "fr": "Définir la position du zoom sur",
+          "it": "Imposta la posizione dello zoom su",
+          "sv": "Ställ in zoomläget på",
+          "no": "Sett zoomposisjonen til",
+          "es": "Ajustar la posición del zoom a",
+          "da": "Indstil zoompositionen til",
+          "ru": "Установить положение зума на",
+          "pl": "Ustaw pozycję zoomu na",
+          "ko": "줌 위치를 다음으로 설정",
+          "ar": "ضبط موضع التكبير على"
+        },
+        "args": [
+          {
+            "name": "zoom_set",
+            "type": "range",
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "value": 0.5,
+            "label": "%",
+            "labelMultiplier": 100,
+            "labelDecimals": 1
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -225,6 +225,7 @@ export interface App {
       cumulativeExportedCapability?: string;
       electricCar?: true;
       evCharger?: true;
+      excludedByDefault?: boolean;
       homeBattery?: true;
       meterPowerImportedCapability?: string;
       meterPowerExportedCapability?: string;
@@ -355,6 +356,27 @@ export interface App {
     };
   };
   settings?: AppSettings;
+  apiScopes?:
+    | (
+        | "homey.alarm"
+        | "homey.system.readonly"
+        | "homey.updates.readonly"
+        | "homey.geolocation.readonly"
+        | "homey.zone.readonly"
+        | "homey.device.readonly"
+        | "homey.device.control"
+        | "homey.flow.readonly"
+        | "homey.user.readonly"
+        | "homey.user.self"
+        | "homey.app.readonly"
+        | "homey.app.control"
+        | "homey.presence.readonly"
+        | "homey.insights.readonly"
+        | "homey.energy.readonly"
+        | "homey.mood.readonly"
+        | "homey.logic.readonly"
+      )[]
+    | null;
   [k: string]: unknown;
 }
 export interface Author {
@@ -570,11 +592,20 @@ export interface FlowCard {
         title?: I18NObject;
         name: string;
         type: "dropdown";
-        values: {
-          id: string;
-          title?: I18NObject;
-          [k: string]: unknown;
-        }[];
+        values: (
+          | {
+              id: string;
+              title: I18NObject;
+              label?: I18NObject;
+              [k: string]: unknown;
+            }
+          | {
+              id: string;
+              title?: I18NObject;
+              label: I18NObject;
+              [k: string]: unknown;
+            }
+        )[];
         [k: string]: unknown;
       }
     | {

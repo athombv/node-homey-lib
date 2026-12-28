@@ -1,4 +1,4 @@
-name: Generate Locales
+name: 🌍 Localization - Generate Locales
 
 # About this workflow:
 # It is triggered on push events to master and develop with changes in the "assets" folder. It will generate locale files from the assets and commit the changes to the repository.

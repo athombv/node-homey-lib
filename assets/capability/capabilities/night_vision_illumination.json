@@ -1,0 +1,176 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Night vision light mode",
+    "nl": "Modus nachtzichtlamp",
+    "de": "Modus des Nachtsichtlichts",
+    "fr": "Mode de l’éclairage de vision nocturne",
+    "it": "Modalità luce per visione notturna",
+    "sv": "Ljusläge för mörkerseende",
+    "no": "Nattsynlysmodus",
+    "es": "Modo de luz de visión nocturna",
+    "da": "Nattesynslystilstand",
+    "ru": "Режим подсветки ночного видения",
+    "pl": "Tryb oświetlenia widzenia nocnego",
+    "ko": "야간 투시 조명 모드",
+    "ar": "وضع ضوء الرؤية الليلية"
+  },
+  "desc": {
+    "en": "The mode of the camera’s built-in night vision light.",
+    "nl": "De modus van de ingebouwde nachtzichtlamp van de camera.",
+    "de": "Der Modus des eingebauten Nachtsichtlichts der Kamera.",
+    "fr": "Le mode de l’éclairage de vision nocturne intégré de la caméra.",
+    "it": "La modalità della luce per visione notturna integrata della telecamera.",
+    "sv": "Läget för kamerans inbyggda ljus för mörkerseende.",
+    "no": "Modusen til kameraets innebygde nattsynlys.",
+    "es": "El modo de la luz de visión nocturna integrada de la cámara.",
+    "da": "Tilstanden for kameraets indbyggede nattesynslys.",
+    "ru": "Режим встроенной подсветки ночного видения камеры.",
+    "pl": "Tryb wbudowanego oświetlenia widzenia nocnego kamery.",
+    "ko": "카메라에 내장된 야간 투시 조명의 모드예요.",
+    "ar": "وضع ضوء الرؤية الليلية المدمج في الكاميرا."
+  },
+  "values": [
+    {
+      "id": "on",
+      "title": {
+        "en": "On",
+        "nl": "Aan",
+        "de": "Ein",
+        "fr": "Activé",
+        "it": "On",
+        "sv": "På",
+        "no": "På",
+        "es": "Activado",
+        "da": "Til",
+        "ru": "Вкл.",
+        "pl": "Wł",
+        "ko": "켜짐",
+        "ar": "تشغيل"
+      }
+    },
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "it": "Off",
+        "sv": "Av",
+        "no": "Av",
+        "es": "Desactivado",
+        "da": "Fra",
+        "ru": "Выкл.",
+        "pl": "Wył",
+        "ko": "꺼짐",
+        "ar": "إيقاف"
+      }
+    },
+    {
+      "id": "auto",
+      "title": {
+        "en": "Automatic",
+        "nl": "Automatisch",
+        "de": "Automatisch",
+        "fr": "Automatique",
+        "it": "Automatico",
+        "sv": "Automatiskt",
+        "no": "Automatisk",
+        "es": "Automático",
+        "da": "Automatisk",
+        "ru": "Автоматически",
+        "pl": "Automatyczny",
+        "ko": "자동",
+        "ar": "تلقائي"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "night_vision_illumination_changed",
+        "title": {
+          "en": "The night vision light mode changed to",
+          "nl": "De modus van de nachtzichtlamp is veranderd naar",
+          "de": "Der Modus des Nachtsichtlichts wurde geändert auf",
+          "fr": "Le mode de l’éclairage de vision nocturne est passé à",
+          "it": "La modalità della luce per visione notturna è passata a",
+          "sv": "Ljusläget för mörkerseende ändrades till",
+          "no": "Nattsynlysmodusen ble endret til",
+          "es": "El modo de la luz de visión nocturna ha cambiado a",
+          "da": "Nattesynslystilstanden er ændret til",
+          "ru": "Режим подсветки ночного видения изменен на:",
+          "pl": "Tryb oświetlenia widzenia nocnego zmienił się na",
+          "ko": "야간 투시 조명 모드가 다음으로 변경되면",
+          "ar": "تم تغيير وضع ضوء الرؤية الليلية إلى"
+        },
+        "args": [
+          {
+            "name": "night_vision_illumination",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "night_vision_illumination_is",
+        "title": {
+          "en": "The night vision light mode !{{is|is not}}",
+          "nl": "De modus van de nachtzichtlamp !{{is|is niet}}",
+          "de": "Der Modus des Nachtsichtlichts !{{ist|ist nicht}}",
+          "fr": "Le mode de l’éclairage de vision nocturne !{{est|n’est pas}}",
+          "it": "La modalità della luce per visione notturna !{{è|non è}}",
+          "sv": "Ljusläget för mörkerseende !{{är|är inte}}",
+          "no": "Nattsynlysmodusen !{{er|er ikke}}",
+          "es": "El modo de la luz de visión nocturna !{{está|no está}}",
+          "da": "Nattesynslystilstanden !{{er|er ikke}}",
+          "ru": "Режим подсветки ночного видения!{{| не}}",
+          "pl": "Tryb oświetlenia widzenia nocnego !{{jest|nie jest}}",
+          "ko": "야간 투시 조명 모드가 다음!{{이면|이 아니면}}",
+          "ar": "وضع ضوء الرؤية الليلية !{{هو|ليس}}"
+        },
+        "args": [
+          {
+            "name": "night_vision_illumination",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "night_vision_illumination_set",
+        "title": {
+          "en": "Set the night vision light mode to",
+          "nl": "Stel de modus van de nachtzichtlamp in op",
+          "de": "Stelle den Modus des Nachtsichtlichts auf",
+          "fr": "Définir le mode de l’éclairage de vision nocturne sur",
+          "it": "Imposta la modalità della luce per visione notturna su",
+          "sv": "Ställ in ljusläget för mörkerseende på",
+          "no": "Sett nattsynlysmodusen til",
+          "es": "Ajustar el modo de la luz de visión nocturna en",
+          "da": "Indstil nattesynslystilstanden til",
+          "ru": "Установить режим подсветки ночного видения на:",
+          "pl": "Ustaw tryb oświetlenia widzenia nocnego na",
+          "ko": "야간 투시 조명 모드를 다음으로 설정",
+          "ar": "ضبط وضع ضوء الرؤية الليلية على"
+        },
+        "args": [
+          {
+            "name": "night_vision_illumination",
+            "type": "dropdown",
+            "values": "$values"
+          }
+        ]
+      }
+    ]
+  }
+}

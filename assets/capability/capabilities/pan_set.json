@@ -1,0 +1,121 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Pan position",
+    "nl": "Zwenkpositie",
+    "de": "Schwenkposition",
+    "fr": "Position panoramique",
+    "it": "Posizione di panoramica",
+    "sv": "Panoreringsläge",
+    "no": "Panoreringsposisjon",
+    "es": "Posición de giro",
+    "da": "Panoreringsposition",
+    "ru": "Положение поворота",
+    "pl": "Pozycja obrotu",
+    "ko": "팬 위치",
+    "ar": "موضع التحريك الأفقي"
+  },
+  "desc": {
+    "en": "The camera’s pan position. 0% is the far left, 100% the far right.",
+    "nl": "De zwenkpositie van de camera. 0% is helemaal links, 100% helemaal rechts.",
+    "de": "Die Schwenkposition der Kamera. 0 % ist ganz links, 100 % ganz rechts.",
+    "fr": "La position panoramique de la caméra. 0 % est tout à gauche, 100 % tout à droite.",
+    "it": "La posizione di panoramica della telecamera. 0% è tutto a sinistra, 100% tutto a destra.",
+    "sv": "Kamerans panoreringsläge. 0 % är längst till vänster, 100 % längst till höger.",
+    "no": "Kameraets panoreringsposisjon. 0 % er helt til venstre, 100 % helt til høyre.",
+    "es": "La posición de giro de la cámara. 0% es el extremo izquierdo, 100% el extremo derecho.",
+    "da": "Kameraets panoreringsposition. 0 % er helt til venstre, 100 % helt til højre.",
+    "ru": "Положение поворота камеры. 0% — крайнее левое, 100% — крайнее правое.",
+    "pl": "Pozycja obrotu kamery. 0% to skrajne lewe położenie, 100% skrajne prawe.",
+    "ko": "카메라의 팬 위치예요. 0%는 가장 왼쪽, 100%는 가장 오른쪽이에요.",
+    "ar": "موضع التحريك الأفقي للكاميرا. 0% أقصى اليسار، و100% أقصى اليمين."
+  },
+  "min": 0,
+  "max": 1,
+  "step": 0.001,
+  "decimals": 3,
+  "units": {
+    "en": "%"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": null,
+  "minCompatibility": "13.7.0",
+  "$flow": {
+    "triggers": [
+      {
+        "id": "pan_set_changed",
+        "title": {
+          "en": "The pan position changed",
+          "nl": "De zwenkpositie is veranderd",
+          "de": "Die Schwenkposition wurde geändert",
+          "fr": "La position panoramique a changé",
+          "it": "La posizione di panoramica è cambiata",
+          "sv": "Panoreringsläget ändrades",
+          "no": "Panoreringsposisjonen ble endret",
+          "es": "La posición de giro ha cambiado",
+          "da": "Panoreringspositionen ændrede sig",
+          "ru": "Положение поворота изменено",
+          "pl": "Pozycja obrotu zmieniła się",
+          "ko": "팬 위치가 변경되면",
+          "ar": "تم تغيير موضع التحريك الأفقي"
+        },
+        "tokens": [
+          {
+            "name": "pan_set",
+            "type": "number",
+            "title": {
+              "en": "Position",
+              "nl": "Positie",
+              "de": "Position",
+              "fr": "Position",
+              "it": "Posizione",
+              "sv": "Position",
+              "no": "Posisjon",
+              "es": "Posición",
+              "da": "Position",
+              "ru": "Положение",
+              "pl": "Pozycja",
+              "ko": "위치",
+              "ar": "الموضع"
+            },
+            "example": 0.5
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "pan_set",
+        "title": {
+          "en": "Set the pan position to",
+          "nl": "Stel de zwenkpositie in op",
+          "de": "Stelle die Schwenkposition auf",
+          "fr": "Définir la position panoramique sur",
+          "it": "Imposta la posizione di panoramica su",
+          "sv": "Ställ in panoreringsläget på",
+          "no": "Sett panoreringsposisjonen til",
+          "es": "Ajustar la posición de giro a",
+          "da": "Indstil panoreringspositionen til",
+          "ru": "Установить положение поворота на",
+          "pl": "Ustaw pozycję obrotu na",
+          "ko": "팬 위치를 다음으로 설정",
+          "ar": "ضبط موضع التحريك الأفقي على"
+        },
+        "args": [
+          {
+            "name": "pan_set",
+            "type": "range",
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "value": 0.5,
+            "label": "%",
+            "labelMultiplier": 100,
+            "labelDecimals": 1
+          }
+        ]
+      }
+    ]
+  }
+}

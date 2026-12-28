@@ -541,16 +541,26 @@
                   "values": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "required": ["id"],
-                      "properties": {
-                        "id": {
-                          "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": ["id", "title"],
+                          "properties": {
+                            "id": { "type": "string" },
+                            "title": { "$ref": "#/definitions/i18nObject" },
+                            "label": { "$ref": "#/definitions/i18nObject" }
+                          }
                         },
-                        "title": {
-                          "$ref": "#/definitions/i18nObject"
+                        {
+                          "type": "object",
+                          "required": ["id", "label"],
+                          "properties": {
+                            "id": { "type": "string" },
+                            "title": { "$ref": "#/definitions/i18nObject" },
+                            "label": { "$ref": "#/definitions/i18nObject" }
+                          }
                         }
-                      }
+                      ]
                     }
                   }
                 }
@@ -1561,6 +1571,9 @@
                 "type": "boolean",
                 "enum": [true]
               },
+              "excludedByDefault": {
+                "type": "boolean"
+              },
               "homeBattery": {
                 "type": "boolean",
                 "enum": [true]
@@ -1904,6 +1917,32 @@
     },
     "settings": {
       "$ref": "#/definitions/appSettings"
+    },
+    "apiScopes": {
+      "type": ["array", "null"],
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "homey.alarm",
+          "homey.system.readonly",
+          "homey.updates.readonly",
+          "homey.geolocation.readonly",
+          "homey.zone.readonly",
+          "homey.device.readonly",
+          "homey.device.control",
+          "homey.flow.readonly",
+          "homey.user.readonly",
+          "homey.user.self",
+          "homey.app.readonly",
+          "homey.app.control",
+          "homey.presence.readonly",
+          "homey.insights.readonly",
+          "homey.energy.readonly",
+          "homey.mood.readonly",
+          "homey.logic.readonly"
+        ]
+      }
     }
   }
 }
