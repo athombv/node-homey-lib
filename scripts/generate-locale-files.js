@@ -52,7 +52,7 @@ function writeTranslations(translations, outputDir) {
       let existingTranslations = {
         __comment: 'This file is generated. Do not edit it directly.',
       };
-      if (fs.existsSync(filePath)) {
+      if (Object.keys(translationObj).length > 0) {
         existingTranslations = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       }
       translationObj = { ...existingTranslations, ...translationObj };
@@ -65,10 +65,10 @@ console.log(
   `Generating locales (${availableLocales.map(x => x.toUpperCase())}) in ${OUTPUT_DIR}...`,
 );
 
-// Remove all files in the output directory
-if (fs.existsSync(OUTPUT_DIR)) {
-  fs.rmdirSync(OUTPUT_DIR, { recursive: true });
-}
+// Reset all locale files, keeping those without translations yet so their language stays available
+availableLocales.forEach(locale => {
+  writeTranslations({ [locale]: {} }, OUTPUT_DIR);
+});
 
 // Parse permissions.json
 const sourceFilePath = path.join(ASSETS_PATH, 'app', 'permissions.json');
