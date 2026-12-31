@@ -120,6 +120,54 @@ describe('HomeyLib.App#validate() files', function() {
    * App Images
    */
 
+  it('allows app and driver images without an xlarge declaration', async function() {
+    const app = mockApp({
+      ...baseAppManifest,
+      images: { ...baseAppManifest.images, xlarge: undefined },
+      drivers: [{
+        ...baseDriverManifest,
+        images: { ...baseDriverManifest.images, xlarge: undefined },
+      }],
+    }, {
+      files: {
+        'assets.images.xlarge\\.png': undefined,
+        'drivers.test.assets.images.xlarge\\.png': undefined,
+      },
+    });
+
+    await assertValidates(app, { debug: true, publish: true, verified: true });
+  });
+
+  it('requires a declared xlarge app image with the exact filename', async function() {
+    const app = mockApp({
+      ...baseAppManifest,
+      images: { ...baseAppManifest.images, xlarge: '/assets/images/XLarge.png' },
+    });
+
+    await assertValidates(app, {
+      debug: true,
+      publish: /Filepath does not exist: \/assets\/images\/XLarge\.png/,
+      verified: /Filepath does not exist: \/assets\/images\/XLarge\.png/,
+    });
+  });
+
+  it('checks the dimensions of a declared xlarge driver image', async function() {
+    const app = mockApp({
+      ...baseAppManifest,
+      drivers: [baseDriverManifest],
+    }, {
+      files: {
+        'drivers.test.assets.images.xlarge\\.png': createFakePng({ width: 1000, height: 700 }),
+      },
+    });
+
+    await assertValidates(app, {
+      debug: true,
+      publish: /Required: 1000x1000/,
+      verified: /Required: 1000x1000/,
+    });
+  });
+
   it('/assets/images/*.png should be valid images', async function() {
     const app = mockApp({
       ...baseAppManifest,
